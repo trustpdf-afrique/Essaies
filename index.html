@@ -1720,13 +1720,12 @@
     }
 
     function meGetMention(moyenne) {
-      if(moyenne === null || isNaN(moyenne)) return "--";
-      if(moyenne < 10) return "Ajourné / Insuffisant";
-      if(moyenne < 12) return "Passable";
-      if(moyenne < 14) return "Assez Bien";
-      if(moyenne < 16) return "Bien";
-      if(moyenne < 18) return "Très Bien";
-      return "Excellente / Félicitations";
+    function meGetMention(moyenne) {
+  if(moyenne === null || isNaN(moyenne)) return "--";
+  if(moyenne < 10) return "Ajourné / Insuffisant";
+  if(moyenne < 12) return "Passable";
+  if(moyenne < 13) return "Assez Bien";
+  return "Tableau d'honneur";
     }
 
     function actionLogin() {

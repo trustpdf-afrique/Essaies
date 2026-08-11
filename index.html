@@ -759,7 +759,7 @@
 </head>
 <body>
 
-  <!-- CHÂSSIS APPLICATION -->
+  <!-- CHÂSSIS APPLICATION MOBILE -->
   <div class="app-frame">
 
     <!-- BADGE DE CONFIRMATION (TOAST MODERNE) -->
@@ -772,9 +772,8 @@
     <div id="view-auth" class="page-view">
       
       <div class="auth-header">
-        <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" alt="ZTV Moyenne Logo" class="ztv-logo-brand" />
+        <img src="Nouveau logo de l’application⁠" alt="ZTV Moyenne Logo" class="ztv-logo-brand" />
         <div style="display:flex; gap:6px;">
-          <!-- LE BOUTON ADMIN A ÉTÉ SUPPRIMÉ CONFORMÉMENT À LA CONSIGNES -->
           <button class="btn-creator-top" onclick="openModalCreator()">
             <span style="color:var(--orange-ztv); font-size:14px;">👑</span>
             <span>Créateur</span>
@@ -785,7 +784,7 @@
       <div class="header-divider-line"></div>
 
       <div class="presentation-card">
-        <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" alt="ZTV Moyenne Logo" class="presentation-logo" />
+        <img src="Nouveau logo de l’application⁠" alt="ZTV Moyenne Logo" class="presentation-logo" />
         <div>
           <div class="presentation-title">ZTV Moyenne</div>
           <div class="presentation-subtitle">ZTV Moyenne permet aux élèves de calculer facilement leur moyenne du 1er, 2e et 3e trimestre, ainsi que leur moyenne annuelle. Il suffit de saisir ses moyennes pour obtenir rapidement ses résultats.</div>
@@ -896,7 +895,7 @@
             <div style="font-size: 15px; font-weight: 800;" id="dash-user-name">Élève ZTV 👋</div>
           </div>
         </div>
-        <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" alt="ZTV Moyenne Logo" style="height: 36px; width: auto;" />
+        <img src="Nouveau logo de l’application⁠" alt="ZTV Moyenne Logo" style="height: 36px; width: auto;" />
       </div>
 
       <!-- DISPOSITION EXACTE DES 3 TRIMESTRES -->
@@ -1023,7 +1022,7 @@
       <div class="bulletin-container">
         <div class="bulletin-header-top">
           <button class="btn-back-link" onclick="switchPage('view-dashboard')">⬅️ Retour au tableau de bord</button>
-          <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" style="height:32px;" />
+          <img src="Nouveau logo de l’application⁠" style="height:32px;" />
         </div>
 
         <div style="margin-bottom:14px;">
@@ -1239,21 +1238,13 @@
         <span style="font-size:12px; font-weight:800; color:var(--orange-ztv);">🎓 TABLEAU D'HONNEUR</span>
       </div>
 
-      <!-- ONGLETS PAR PERIODE -->
-      <div class="certif-selector-bar">
-        <button class="certif-tab-btn active" id="cert-tab-annuel" onclick="changeCertifPeriod('annuel')">🏆 Tableau d'honneur Annuel</button>
-        <button class="certif-tab-btn" id="cert-tab-t1" onclick="changeCertifPeriod('t1')">🏆 1er Trimestre</button>
-        <button class="certif-tab-btn" id="cert-tab-t2" onclick="changeCertifPeriod('t2')">🏆 2e Trimestre</button>
-        <button class="certif-tab-btn" id="cert-tab-t3" onclick="changeCertifPeriod('t3')">🏆 3e Trimestre</button>
-      </div>
-
-      <!-- CERTIFICAT FORMAT VERTICAL PORTRAIT PREMIUM -->
-      <div class="portrait-cert-wrapper">
+      <!-- CERTIFICAT FORMAT VERTICAL PORTRAIT PREMIUM (ANNUEL UNIQUEMENT SI MOYENNE ANNUELLE >= 13/20) -->
+      <div class="portrait-cert-wrapper" id="cert-wrapper-content">
         <div class="certificate-portrait-frame">
           <div class="cert-inner-border">
             
             <div class="cert-header-vertical">
-              <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" class="cert-header-logo" alt="Logo ZTV Moyenne" />
+              <img src="Nouveau logo de l’application⁠" class="cert-header-logo" alt="Logo ZTV Moyenne" />
               <div>
                 <div class="cert-title-portrait">🏆 TABLEAU D'HONNEUR</div>
                 <div class="cert-subtitle-gold">ACADÉMIE ZTV EXCELLENCE</div>
@@ -1291,7 +1282,7 @@
             <div class="cert-footer-portrait">
               <div style="text-align:left;">
                 <div style="font-size:9px; font-weight:800; color:#64748B;">Année scolaire : <span id="cert-school-year">2025-2026</span></div>
-                <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" style="height:18px; margin-top:4px;" />
+                <img src="Nouveau logo de l’application⁠" style="height:18px; margin-top:4px;" />
               </div>
 
               <div style="text-align:right;">
@@ -1304,7 +1295,18 @@
         </div>
       </div>
 
-      <button class="btn-print-cert" onclick="window.print()">
+      <!-- MESSAGE EN CAS DE NON ELIGIBILITE OU TRIMESTRES INCOMPLETS -->
+      <div id="cert-not-eligible-msg" style="display:none; padding: 20px; text-align: center;">
+        <div style="background: var(--bg-card); border: 1.5px solid var(--border-light); border-radius: var(--radius-xl); padding: 24px 18px; box-shadow: var(--shadow-card);">
+          <div style="font-size: 40px; margin-bottom: 12px;" id="cert-no-access-icon">❌</div>
+          <h3 style="font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 8px;" id="cert-no-access-title">Tableau d'honneur non obtenu</h3>
+          <p style="font-size: 12px; color: var(--text-gray); line-height: 1.5;" id="cert-no-access-desc">
+            Pour obtenir le Tableau d'honneur, vous devez avoir une moyenne annuelle d'au moins 13/20.
+          </p>
+        </div>
+      </div>
+
+      <button class="btn-print-cert" id="btn-print-cert-el" onclick="window.print()">
         <span>🖨️ Imprimer le Tableau d'honneur</span>
       </button>
 
@@ -1437,7 +1439,7 @@
       </div>
 
       <div style="text-align: center; margin-top: 20px;">
-        <img src="https://i.postimg.cc/HjDJvjqX/file-00000000685081f4afaf53efdfb26e58.png" style="height: 60px;" />
+        <img src="Nouveau logo de l’application⁠" style="height: 60px;" />
         <h2 style="font-size: 18px; font-weight: 900; margin-top: 10px;">ADMINISTRATEUR ZTV</h2>
         <p style="font-size: 11px; color: var(--text-gray);">Connexion au panneau de gestion</p>
       </div>
@@ -1560,7 +1562,6 @@
     const db = firebase.firestore();
 
     let activeTrimestre = 1;
-    let selectedCertifPeriod = 'annuel';
 
     // BASE DE DONNÉES LOCALE DES COMPTES
     let registeredUsers = [];
@@ -1720,12 +1721,13 @@
     }
 
     function meGetMention(moyenne) {
-    function meGetMention(moyenne) {
-  if(moyenne === null || isNaN(moyenne)) return "--";
-  if(moyenne < 10) return "Ajourné / Insuffisant";
-  if(moyenne < 12) return "Passable";
-  if(moyenne < 13) return "Assez Bien";
-  return "Tableau d'honneur";
+      if(moyenne === null || isNaN(moyenne)) return "--";
+      if(moyenne < 10) return "Ajourné / Insuffisant";
+      if(moyenne < 12) return "Passable";
+      if(moyenne < 14) return "Assez Bien";
+      if(moyenne < 16) return "Bien";
+      if(moyenne < 18) return "Très Bien";
+      return "Excellente / Félicitations";
     }
 
     function actionLogin() {
@@ -2046,53 +2048,48 @@
     }
 
     function ouvrirTableauHonneurAccueil() {
-      changeCertifPeriod('annuel');
+      afficherTableauHonneurSeulementAnnuel();
       switchPage('view-certif');
     }
 
-    function changeCertifPeriod(period) {
-      selectedCertifPeriod = period;
-      document.querySelectorAll('.certif-tab-btn').forEach(btn => btn.classList.remove('active'));
-      
-      let val = "-- /20";
-      let ment = "--";
+    function afficherTableauHonneurSeulementAnnuel() {
+      const t1 = trimestresData[1] ? trimestresData[1].moyenne : null;
+      const t2 = trimestresData[2] ? trimestresData[2].moyenne : null;
+      const t3 = trimestresData[3] ? trimestresData[3].moyenne : null;
 
-      if(period === 'annuel') {
-        document.getElementById('cert-tab-annuel').classList.add('active');
-        document.getElementById('cert-period-lbl').innerText = "Moyenne Annuelle";
-        const t1 = trimestresData[1] ? trimestresData[1].moyenne : null;
-        const t2 = trimestresData[2] ? trimestresData[2].moyenne : null;
-        const t3 = trimestresData[3] ? trimestresData[3].moyenne : null;
-        if(t1 !== null && t2 !== null && t3 !== null) {
-          const moy = (t1 + t2 + t3) / 3;
-          val = moy.toFixed(2) + " /20";
-          ment = meGetMention(moy);
+      const certWrapper = document.getElementById('cert-wrapper-content');
+      const notEligibleMsg = document.getElementById('cert-not-eligible-msg');
+      const btnPrint = document.getElementById('btn-print-cert-el');
+
+      if (t1 !== null && t2 !== null && t3 !== null) {
+        const moyAnnuelle = (t1 + t2 + t3) / 3;
+
+        if (moyAnnuelle >= 13.0) {
+          certWrapper.style.display = "block";
+          notEligibleMsg.style.display = "none";
+          btnPrint.style.display = "flex";
+
+          document.getElementById('cert-period-lbl').innerText = "Moyenne Annuelle";
+          document.getElementById('cert-annual-val').innerText = moyAnnuelle.toFixed(2) + " /20";
+          document.getElementById('cert-mention-lbl').innerText = meGetMention(moyAnnuelle);
+        } else {
+          certWrapper.style.display = "none";
+          notEligibleMsg.style.display = "block";
+          btnPrint.style.display = "none";
+
+          document.getElementById('cert-no-access-icon').innerText = "❌";
+          document.getElementById('cert-no-access-title').innerText = "Tableau d'honneur non obtenu";
+          document.getElementById('cert-no-access-desc').innerText = "Votre moyenne annuelle est de " + moyAnnuelle.toFixed(2) + "/20. Pour obtenir le Tableau d'honneur, vous devez avoir une moyenne annuelle d'au moins 13/20.";
         }
-      } else if(period === 't1') {
-        document.getElementById('cert-tab-t1').classList.add('active');
-        document.getElementById('cert-period-lbl').innerText = "1er Trimestre";
-        if(trimestresData[1] && trimestresData[1].moyenne !== null) {
-          val = trimestresData[1].moyenne.toFixed(2) + " /20";
-          ment = meGetMention(trimestresData[1].moyenne);
-        }
-      } else if(period === 't2') {
-        document.getElementById('cert-tab-t2').classList.add('active');
-        document.getElementById('cert-period-lbl').innerText = "2e Trimestre";
-        if(trimestresData[2] && trimestresData[2].moyenne !== null) {
-          val = trimestresData[2].moyenne.toFixed(2) + " /20";
-          ment = meGetMention(trimestresData[2].moyenne);
-        }
-      } else if(period === 't3') {
-        document.getElementById('cert-tab-t3').classList.add('active');
-        document.getElementById('cert-period-lbl').innerText = "3e Trimestre";
-        if(trimestresData[3] && trimestresData[3].moyenne !== null) {
-          val = trimestresData[3].moyenne.toFixed(2) + " /20";
-          ment = meGetMention(trimestresData[3].moyenne);
-        }
+      } else {
+        certWrapper.style.display = "none";
+        notEligibleMsg.style.display = "block";
+        btnPrint.style.display = "none";
+
+        document.getElementById('cert-no-access-icon').innerText = "⚠️";
+        document.getElementById('cert-no-access-title').innerText = "Saisie incomplète";
+        document.getElementById('cert-no-access-desc').innerText = "Veuillez renseigner vos notes pour les 3 trimestres afin d'obtenir le calcul de votre moyenne annuelle et vérifier votre éligibilité au Tableau d'honneur.";
       }
-
-      document.getElementById('cert-annual-val').innerText = val;
-      document.getElementById('cert-mention-lbl').innerText = ment;
     }
 
     function preparerPageOrientation() {

@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ZTV Moyenne & Administration</title>
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts & Font Awesome CDN -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Firebase Scripts (Compat v9) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -18,13 +19,18 @@
     :root {
       --bg-main: #090D1A;
       --bg-card: #1B2133;
+      --card-alt: #111827;
       --bg-input: #111827;
       --border-light: #2A344A;
+      --border: #2A344A;
 
       --orange-ztv: #FF8C00;
+      --civ-orange: #FF8C00;
       --green-ztv: #09A63D;
+      --civ-green: #09A63D;
       --white: #FFFFFF;
       --text-gray: #9CA3AF;
+      --text-sub: #9CA3AF;
 
       --radius-xl: 24px;
       --radius-lg: 16px;
@@ -323,6 +329,9 @@
     }
     .btn-main-green:active { transform: scale(0.97); }
 
+    .btn { cursor: pointer; border: none; border-radius: var(--radius-md); }
+    .btn-secondary { background: var(--bg-input); color: var(--white); border: 1px solid var(--border-light); }
+
     .forgot-link {
       display: block; text-align: center; color: var(--text-gray);
       font-size: 12px; font-weight: 600; margin-top: 16px;
@@ -330,15 +339,19 @@
     }
     .forgot-link:hover { color: var(--white); }
 
-    /* BOUTON FLOTTANT WHATSAPP */
+    /* BOUTON FLOTTANT WHATSAPP / ASSISTANT */
     .whatsapp-float-btn {
       position: fixed; bottom: 24px; right: 24px;
-      width: 56px; height: 56px; background: #25D366;
+      width: 58px; height: 58px; background: #25D366;
       border-radius: 50%; display: flex; align-items: center;
       justify-content: center; box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
       z-index: 1000; cursor: pointer; transition: var(--transition); text-decoration: none;
+      border: 2px solid #FFF; overflow: hidden;
     }
     .whatsapp-float-btn:active { transform: scale(0.9); }
+    .assistant-img-icon {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+    }
 
     /* ================= DASHBOARD STYLES ================= */
     .dash-header {
@@ -631,7 +644,7 @@
     .cert-badge-box {
       background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
       border: 1.5px solid #F59E0B; border-radius: 12px; padding: 10px;
-      display: flex; justify-content: space-around; align-items: center;
+      display: flex; justify-space-around: align-items: center;
       margin: 14px 0; width: 100%;
     }
 
@@ -726,20 +739,20 @@
       .certificate-portrait-frame { width: 100% !important; max-width: none !important; box-shadow: none !important; border-width: 8px !important; page-break-inside: avoid; }
     }
 
-    /* MODALE POPUP */
-    .modal-overlay {
+    /* MODALE POPUP GÉNÉRIQUE ET SPÉCIFIQUE */
+    .modal-overlay, .modal {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(3, 6, 13, 0.88); backdrop-filter: blur(8px);
       z-index: 1050; display: none; align-items: center; justify-content: center; padding: 20px;
       animation: fadeIn 0.2s ease-out;
     }
-    .modal-overlay.active { display: flex; }
+    .modal-overlay.active, .modal.active { display: flex; }
 
-    .modal-card {
+    .modal-card, .modal-content {
       background: var(--bg-card); border: 1.5px solid var(--border-light);
       border-radius: var(--radius-xl); padding: 22px; width: 100%; max-width: 360px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-      max-height: 80vh;
+      max-height: 85vh;
       overflow-y: auto;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
@@ -772,7 +785,7 @@
     <div id="view-auth" class="page-view">
       
       <div class="auth-header">
-        <img src="Nouveau logo de l’application⁠" alt="ZTV Moyenne Logo" class="ztv-logo-brand" />
+        <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" alt="ZTV Moyenne Logo" class="ztv-logo-brand" />
         <div style="display:flex; gap:6px;">
           <button class="btn-creator-top" onclick="openModalCreator()">
             <span style="color:var(--orange-ztv); font-size:14px;">👑</span>
@@ -784,7 +797,7 @@
       <div class="header-divider-line"></div>
 
       <div class="presentation-card">
-        <img src="Nouveau logo de l’application⁠" alt="ZTV Moyenne Logo" class="presentation-logo" />
+        <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" alt="ZTV Moyenne Logo" class="presentation-logo" />
         <div>
           <div class="presentation-title">ZTV Moyenne</div>
           <div class="presentation-subtitle">ZTV Moyenne permet aux élèves de calculer facilement leur moyenne du 1er, 2e et 3e trimestre, ainsi que leur moyenne annuelle. Il suffit de saisir ses moyennes pour obtenir rapidement ses résultats.</div>
@@ -895,7 +908,7 @@
             <div style="font-size: 15px; font-weight: 800;" id="dash-user-name">Élève ZTV 👋</div>
           </div>
         </div>
-        <img src="Nouveau logo de l’application⁠" alt="ZTV Moyenne Logo" style="height: 36px; width: auto;" />
+        <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" alt="ZTV Moyenne Logo" style="height: 36px; width: auto;" />
       </div>
 
       <!-- DISPOSITION EXACTE DES 3 TRIMESTRES -->
@@ -1022,7 +1035,7 @@
       <div class="bulletin-container">
         <div class="bulletin-header-top">
           <button class="btn-back-link" onclick="switchPage('view-dashboard')">⬅️ Retour au tableau de bord</button>
-          <img src="Nouveau logo de l’application⁠" style="height:32px;" />
+          <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" style="height:32px;" />
         </div>
 
         <div style="margin-bottom:14px;">
@@ -1244,7 +1257,7 @@
           <div class="cert-inner-border">
             
             <div class="cert-header-vertical">
-              <img src="Nouveau logo de l’application⁠" class="cert-header-logo" alt="Logo ZTV Moyenne" />
+              <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" class="cert-header-logo" alt="Logo ZTV Moyenne" />
               <div>
                 <div class="cert-title-portrait">🏆 TABLEAU D'HONNEUR</div>
                 <div class="cert-subtitle-gold">ACADÉMIE ZTV EXCELLENCE</div>
@@ -1282,7 +1295,7 @@
             <div class="cert-footer-portrait">
               <div style="text-align:left;">
                 <div style="font-size:9px; font-weight:800; color:#64748B;">Année scolaire : <span id="cert-school-year">2025-2026</span></div>
-                <img src="Nouveau logo de l’application⁠" style="height:18px; margin-top:4px;" />
+                <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" style="height:18px; margin-top:4px;" />
               </div>
 
               <div style="text-align:right;">
@@ -1439,7 +1452,7 @@
       </div>
 
       <div style="text-align: center; margin-top: 20px;">
-        <img src="Nouveau logo de l’application⁠" style="height: 60px;" />
+        <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png" style="height: 60px;" />
         <h2 style="font-size: 18px; font-weight: 900; margin-top: 10px;">ADMINISTRATEUR ZTV</h2>
         <p style="font-size: 11px; color: var(--text-gray);">Connexion au panneau de gestion</p>
       </div>
@@ -1523,12 +1536,12 @@
       </div>
     </div>
 
-    <!-- ================= 9. MODALE POPUP DYNAMIQUE ================= -->
+    <!-- ================= 9. MODALE POPUP DYNAMIQUE ET MODALE CRÉATEUR ZTV ================= -->
     <div class="modal-overlay" id="modal-container">
       <div class="modal-card">
         <div class="modal-header">
           <div class="modal-title" id="modal-title-text">Titre Modale</div>
-          <div class="modal-close-btn" onclick="closeModal()">✕</div>
+          <div class="modal-close-btn" onclick="closeModal('modal-container')">✕</div>
         </div>
         <div id="modal-body-content">
           <!-- Contenu dynamique -->
@@ -1536,11 +1549,72 @@
       </div>
     </div>
 
-    <!-- ================= 10. BOUTON WHATSAPP FLOTTANT ================= -->
-    <a href="https://wa.me/2250799591024" target="_blank" class="whatsapp-float-btn" title="Nous contacter sur WhatsApp">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFF">
-        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.572-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-      </svg>
+    <!-- Modale Créateur de l'application (ZTV) -->
+    <div class="modal" id="modal-creator">
+        <div class="modal-content" style="max-width: 480px; text-align: center; border: 2px solid var(--civ-orange);">
+            <div style="display: flex; justify-content: flex-end;">
+                <button class="btn btn-secondary" style="padding: 2px 8px;" onclick="closeModal('modal-creator')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 1rem; align-items: center;">
+                <img src="https://i.postimg.cc/Ss5J8Kwk/file-000000009dc8724699d54da957936110.png"
+                     alt="Niampa Zakaria"
+                     style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--civ-orange); box-shadow: 0 0 15px rgba(255, 130, 0, 0.5);">
+
+                <img src="https://i.postimg.cc/nLRGRY0z/file-000000009dc8724699d54da957936110.png"
+                     alt="ZTV Logo"
+                     style="width: 80px; height: 80px; border-radius: 16px; object-fit: cover; border: 2px solid var(--civ-green);">
+            </div>
+
+            <h2 style="color: var(--civ-orange); font-size: 1.4rem;">Niampa Zakaria</h2>
+
+            <p style="color: var(--civ-green); font-weight: 800; font-size: 0.9rem; margin-top: 2px;">
+                Créateur de ZTV
+            </p>
+
+            <div style="background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin: 1rem 0; text-align: left; font-size: 0.88rem; line-height: 1.6;">
+                <p>
+                    <i class="fa-solid fa-user-graduate" style="color:var(--civ-orange);"></i>
+                    <strong>Statut :</strong> Élève en classe de 3e
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-school" style="color:var(--civ-orange);"></i>
+                    <strong>Établissement :</strong> Lycée Moderne de Bangolo ( CÔTE D'IVOIRE 🇨🇮 )
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-cake-candles" style="color:var(--civ-orange);"></i>
+                    <strong>Âge :</strong> 15 ans
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-video" style="color:var(--civ-orange);"></i>
+                    <strong>Activité :</strong> Créateur de contenus sur les phénomènes mystérieux
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-tv" style="color:var(--civ-orange);"></i>
+                    <strong>Nom de marque :</strong> ZTV
+                </p>
+
+                <p>
+                    <i class="fa-brands fa-tiktok" style="color:var(--civ-orange);"></i>
+                    <strong>Compte TikTok :</strong> zakaria tv
+                </p>
+            </div>
+
+            <p style="font-size: 0.8rem; color: var(--text-sub); font-style: italic;">
+                « Plateforme éducative conçue pour le calcul de vos moyennes »
+            </p>
+        </div>
+    </div>
+
+    <!-- ================= 10. BOUTON WHATSAPP / ASSISTANT FLOTTANT ================= -->
+    <a href="https://wa.me/2250799591024" target="_blank" class="whatsapp-float-btn" title="Assistant virtuel - Nous contacter sur WhatsApp">
+      <img src="https://i.postimg.cc/Ss5J8Kwk/file-000000009dc8724699d54da957936110.png" alt="Assistant ZTV" class="assistant-img-icon" />
     </a>
 
   </div>
@@ -2027,14 +2101,7 @@
     }
 
     function openModalCreator() {
-      openModal("👑 Créateur ZTV Moyenne", `
-        <div style="text-align:center;">
-          <img src="https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png" class="creator-photo-ring" />
-          <h3 style="font-size:16px; font-weight:800; color:#FFF;">Zakaria Niampa</h3>
-          <p style="font-size:12px; color:var(--orange-ztv); font-weight:700;">Concepteur & Développeur</p>
-          <p style="font-size:11px; color:var(--text-gray); margin-top:8px;">Plateforme optimisée pour la gestion et le calcul des moyennes scolaires.</p>
-        </div>
-      `);
+      document.getElementById('modal-creator').classList.add('active');
     }
 
     function openModal(title, contentHtml) {
@@ -2043,8 +2110,10 @@
       document.getElementById('modal-container').classList.add('active');
     }
 
-    function closeModal() {
-      document.getElementById('modal-container').classList.remove('active');
+    function closeModal(modalId) {
+      const targetId = modalId || 'modal-container';
+      const el = document.getElementById(targetId);
+      if(el) el.classList.remove('active');
     }
 
     function ouvrirTableauHonneurAccueil() {
@@ -2191,7 +2260,7 @@
         }
       } else {
         document.getElementById('orient-score-val').innerText = "-- / 20";
-        document.getElementById('orient-appreciation-lbl').innerText = "Veuillez renseigner vos notes BEPC ci-dessus";
+        document.getElementById('orient-appreciation-lbl').innerText = "Veuillez renseigner vos notes BEPC ci-dessous";
       }
     }
 

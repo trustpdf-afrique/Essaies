@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ZTV Moyenne & Administration</title>
 
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <style>
@@ -712,11 +710,17 @@
 
     .modal-card {
       background: var(--bg-card); border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-xl); padding: 22px; width: 100%; max-width: 360px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.8); max-height: 80vh; overflow-y: auto;
+      border-radius: var(--radius-xl); padding: 22px; width: 100%;
+      max-width: 360px; box-shadow: 0 20px 40px rgba(0,0,0,0.8); max-height: 80vh; overflow-y: auto;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
+
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;
+    }
+
     .modal-title { font-size: 15px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 8px; }
+
     .modal-close-btn {
       background: var(--bg-input); border: 1px solid var(--border-light);
       color: var(--text-gray); width: 28px; height: 28px; border-radius: 50%;
@@ -732,26 +736,41 @@
     }
     .modal.active { display: flex; }
     .modal-content {
-      background: var(--bg-card); border-radius: var(--radius-xl);
-      padding: 22px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-      max-height: 85vh; overflow-y: auto;
+      background: var(--bg-card); border-radius: var(--radius-xl); padding: 22px;
+      width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.8); max-height: 85vh; overflow-y: auto;
     }
+
     .btn { cursor: pointer; border: none; border-radius: 6px; }
     .btn-secondary { background: var(--bg-input); color: var(--white); border: 1px solid var(--border-light); }
+
+    /* BOUTON J'AI DÉJÀ MA MOYENNE */
+    .btn-direct-moyenne {
+      background: linear-gradient(135deg, rgba(255, 140, 0, 0.15), rgba(9, 166, 61, 0.15));
+      border: 1.5px solid var(--orange-ztv);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px rgba(255, 140, 0, 0.2);
+    }
+    .btn-direct-moyenne:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
 
-  <!-- CHÂSSIS APPLICATION MOBILE -->
   <div class="app-frame">
 
-    <!-- BADGE DE CONFIRMATION (TOAST MODERNE) -->
     <div class="ztv-toast-badge" id="ztv-toast">
       <span>✅</span>
       <span id="toast-text">Enregistré</span>
     </div>
 
-    <!-- ================= 1. PAGE D'AUTHENTIFICATION ZTV MOYENNE (ÉLÈVES) ================= -->
     <div id="view-auth" class="page-view">
       <div class="auth-header">
         <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" alt="ZTV Moyenne Logo" class="ztv-logo-brand" />
@@ -762,7 +781,6 @@
           </button>
         </div>
       </div>
-
       <div class="header-divider-line"></div>
 
       <div class="presentation-card">
@@ -779,12 +797,10 @@
           <button class="tab-btn" id="tab-register-btn">S'inscrire</button>
         </div>
 
-        <!-- FORMULAIRE SE CONNECTER -->
         <div id="form-login-content">
           <div class="form-group">
             <input type="text" class="form-input" id="login-fullname" placeholder="Nom complet" />
           </div>
-
           <div class="form-group">
             <input type="password" class="form-input" id="login-pass" placeholder="Mot de passe (6 chiffres min.)" />
           </div>
@@ -801,1806 +817,1174 @@
           <a href="#" class="forgot-link" id="link-forgot-pass">Mot de passe oublié ?</a>
         </div>
 
-        <!-- FORMULAIRE S'INSCRIRE -->
         <div id="form-register-content" style="display:none;">
           <div class="form-grid-dual">
             <div class="form-group"><input type="text" class="form-input" id="reg-nom" placeholder="Nom" /></div>
-            <div class="form-group"><input type="text" class="form-input" id="reg-prenom" placeholder="Prénom" /></div>
+            <div class="form-group"><input type="text" class="form-input" id="reg-prenom" placeholder="Prénoms" /></div>
           </div>
-
           <div class="form-grid-dual">
-            <div class="form-group"><input type="text" class="form-input" id="reg-ville" placeholder="Ville" /></div>
             <div class="form-group">
-              <select class="form-input" id="reg-pays">
-                <option value="Côte d'Ivoire">Côte d'Ivoire 🇨🇮</option>
-                <option value="Bénin">Bénin 🇧🇯</option>
-                <option value="Burkina Faso">Burkina Faso 🇧🇫</option>
-                <option value="Sénégal">Sénégal 🇸🇳</option>
+              <select class="form-input" id="reg-genre">
+                <option value="">Genre</option>
+                <option value="M">Masculin</option>
+                <option value="F">Féminin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <select class="form-input" id="reg-classe">
+                <option value="">Classe</option>
+                <option value="6ème">6ème</option>
+                <option value="5ème">5ème</option>
+                <option value="4ème">4ème</option>
+                <option value="3ème">3ème</option>
+                <option value="2nde A">2nde A</option>
+                <option value="2nde C">2nde C</option>
+                <option value="1ère A">1ère A</option>
+                <option value="1ère C">1ère C</option>
+                <option value="1ère D">1ère D</option>
+                <option value="Tle A">Tle A</option>
+                <option value="Tle C">Tle C</option>
+                <option value="Tle D">Tle D</option>
               </select>
             </div>
           </div>
 
           <div class="form-group">
-            <input type="text" class="form-input" id="reg-etablissement" placeholder="Établissement scolaire" />
+            <input type="text" class="form-input" id="reg-etablissement" placeholder="Nom de l'établissement" />
+          </div>
+          <div class="form-group">
+            <input type="text" class="form-input" id="reg-ville" placeholder="Ville ou Commune" />
+          </div>
+          <div class="form-group">
+            <input type="tel" class="form-input" id="reg-phone" placeholder="Numéro WhatsApp (ex: 0700000000)" />
           </div>
 
           <div class="form-group">
-            <select class="form-input" id="reg-classe">
-              <option value="">Sélectionnez votre classe...</option>
-              <option value="6ème">6ème</option>
-              <option value="5ème">5ème</option>
-              <option value="4ème">4ème</option>
-              <option value="3ème">3ème</option>
-              <option value="Seconde">Seconde</option>
-              <option value="Première">Première</option>
-              <option value="Terminale">Terminale</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <input type="tel" class="form-input" id="reg-whatsapp" placeholder="Numéro WhatsApp" />
-          </div>
-
-          <!-- SELECTION PHOTO GALERIE -->
-          <div class="form-group">
-            <label for="reg-photo-file" class="btn-photo-gallery">
-              <span>📷 Ajouter ma photo depuis la galerie</span>
-            </label>
+            <button type="button" class="btn-photo-gallery" id="btn-select-photo">
+              <span>🖼️</span>
+              <span id="txt-select-photo">Ajouter ma photo (Galerie)</span>
+            </button>
             <input type="file" id="reg-photo-file" accept="image/*" style="display:none;" />
-            <div id="photo-preview-msg" style="font-size:11px; color:var(--green-ztv); margin-top:6px; text-align:center; font-weight:700;"></div>
           </div>
 
           <div class="form-group">
-            <input type="password" class="form-input" id="reg-pass" placeholder="Mot de passe (6 chiffres min.)" />
+            <input type="password" class="form-input" id="reg-pass" placeholder="Créer un mot de passe (6 chiffres min.)" />
           </div>
 
           <button class="btn-main-green" id="btn-register-action">
             <span>Créer mon compte</span>
-            <span>✓</span>
+            <span>➔</span>
           </button>
 
           <div class="auth-error-msg" id="reg-error-msg">
-            Ces informations ont déjà un compte actif. Veuillez vous connecter.
+            Veuillez remplir correctement tous les champs requis.
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ================= 2. TABLEAU DE BORD (DASHBOARD) ================= -->
     <div id="view-dashboard" class="page-view">
       <div class="dash-header">
         <div class="user-profile-info">
-          <img src="https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png" class="user-avatar-circle" id="dash-avatar-img" />
+          <img src="" id="dash-user-avatar" class="user-avatar-circle" alt="Photo" />
           <div>
-            <div style="font-size: 11px; color: var(--text-gray);">Bonjour,</div>
-            <div style="font-size: 15px; font-weight: 800;" id="dash-user-name">Élève ZTV 👋</div>
+            <div id="dash-user-name" style="font-size:15px; font-weight:900; color:#FFF;">Élève</div>
+            <div id="dash-user-sub" style="font-size:11px; color:var(--text-gray); font-weight:700;">Classe • Établissement</div>
           </div>
         </div>
-        <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" alt="ZTV Moyenne Logo" style="height: 36px; width: auto;" />
+        <button class="btn-creator-top" id="btn-open-profile">
+          <span style="color:var(--orange-ztv);">👤</span>
+          <span>Profil</span>
+        </button>
       </div>
 
       <div class="trimestres-section">
         <div class="trimestres-row-top">
-          <div class="trim-card trim-card-1" id="btn-trim-1">
+          <div class="trim-card trim-card-1" id="btn-open-trim1">
             <div class="trim-header-flex">
               <div class="trim-title-box">
-                <span style="font-size:15px;">📚</span>
-                <span class="trim-title">1er TRIMESTRE</span>
+                <span class="trim-title">1er Trimestre</span>
               </div>
-              <div class="trim-arrow-circle">→</div>
+              <div class="trim-arrow-circle">➔</div>
             </div>
-            <div class="trim-sublbl">Moyenne (Coef. 1)</div>
-            <div class="trim-val" id="val-t1">-- /20</div>
+            <div class="trim-sublbl">Moyenne Générale</div>
+            <div class="trim-val" id="dash-moy-t1">-- / 20</div>
           </div>
 
-          <div class="trim-card trim-card-2" id="btn-trim-2">
+          <div class="trim-card trim-card-2" id="btn-open-trim2">
             <div class="trim-header-flex">
               <div class="trim-title-box">
-                <span style="font-size:15px;">📚</span>
-                <span class="trim-title">2e TRIMESTRE</span>
+                <span class="trim-title">2ème Trimestre</span>
               </div>
-              <div class="trim-arrow-circle">→</div>
+              <div class="trim-arrow-circle">➔</div>
             </div>
-            <div class="trim-sublbl">Moyenne (Coef. 2)</div>
-            <div class="trim-val" id="val-t2">-- /20</div>
+            <div class="trim-sublbl">Moyenne Générale</div>
+            <div class="trim-val" id="dash-moy-t2">-- / 20</div>
           </div>
         </div>
 
         <div class="trimestres-row-bottom">
-          <div class="trim-card trim-card-3" id="btn-trim-3">
+          <div class="trim-card trim-card-3" id="btn-open-trim3">
             <div class="trim-header-flex">
               <div class="trim-title-box">
-                <span style="font-size:15px;">📚</span>
-                <span class="trim-title">3e TRIMESTRE</span>
+                <span class="trim-title">3ème Trimestre</span>
               </div>
-              <div class="trim-arrow-circle">→</div>
+              <div class="trim-arrow-circle">➔</div>
             </div>
-            <div class="trim-sublbl">Moyenne (Coef. 2)</div>
-            <div class="trim-val" id="val-t3">-- /20</div>
+            <div class="trim-sublbl">Moyenne Générale</div>
+            <div class="trim-val" id="dash-moy-t3">-- / 20</div>
           </div>
         </div>
       </div>
 
-      <!-- BOUTON MOYENNE D'ORIENTATION (RÉSOLU) -->
-      <div id="card-orientation-3eme-wrapper" style="display:none;">
-        <div class="orientation-card-3eme" id="btn-open-orientation">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <span style="font-size:28px;">🎯</span>
-            <div>
-              <div style="font-size:13px; font-weight:900;">Moyenne d'orientation</div>
-              <div style="font-size:10px; color:#A5B4FC; margin-top:2px;">Calculer ma moyenne d'orientation (3ᵉ)</div>
-            </div>
+      <div id="banner-orientation-3eme" class="orientation-card-3eme" style="display:none;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="font-size:24px;">🎓</span>
+          <div>
+            <div style="font-size:13px; font-weight:900; text-transform:uppercase;">Calcul d'Orientation 3ème</div>
+            <div style="font-size:10px; color:#A5B4FC; font-weight:700; margin-top:2px;">Seconde A ou Seconde C ? Découvrez votre filière</div>
           </div>
-          <div style="font-size:16px;">➔</div>
         </div>
+        <span style="font-size:16px; font-weight:900;">➔</span>
       </div>
 
       <div class="annual-card-ztv">
-        <div class="annual-top-title">🎓 Moyenne Annuelle (Coefficients 1, 2, 2)</div>
+        <div class="annual-top-title">
+          <span>🏆</span>
+          <span>Bilan & Moyenne Annuelle</span>
+        </div>
         <div class="annual-stats-grid">
           <div>
-            <div class="annual-stat-lbl">Moyenne</div>
-            <div class="annual-stat-val" id="val-annual" style="color:var(--orange-ztv);">-- /20</div>
+            <div class="annual-stat-lbl">Moy. Annuelle</div>
+            <div class="annual-stat-val" id="dash-moy-annuelle" style="color:var(--orange-ztv);">-- / 20</div>
+          </div>
+          <div>
+            <div class="annual-stat-lbl">Rang Annuel</div>
+            <div class="annual-stat-val" id="dash-rang-annuel">--</div>
           </div>
           <div>
             <div class="annual-stat-lbl">Mention</div>
-            <div class="annual-stat-val" id="val-mention" style="color:var(--text-gray); font-size:13px; margin-top:4px;">--</div>
-          </div>
-          <div>
-            <div class="annual-stat-lbl">Décision</div>
-            <div class="annual-stat-val" id="val-decision" style="color:var(--text-gray); font-size:12px; margin-top:6px;">--</div>
+            <div class="annual-stat-val" id="dash-mention-annuelle" style="font-size:12px; color:var(--green-ztv);">--</div>
           </div>
         </div>
       </div>
 
       <div class="progression-card-ztv">
-        <div class="prog-circle" id="circle-pct">0 %</div>
+        <div class="prog-circle" id="dash-prog-circle">0%</div>
         <div style="flex:1;">
-          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase;">Progression Générale</div>
-          <div style="font-size: 11px; color: #64748B; margin-top:2px;" id="prog-desc">Renseignez vos moyennes par trimestre</div>
-          <div class="prog-bar-bg"><div class="prog-bar-fill" id="bar-fill"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:800; color:#0F172A;">Objectif Réussite</span>
+            <span style="font-size:11px; font-weight:800; color:#64748B;" id="dash-target-lbl">Cible: 12/20</span>
+          </div>
+          <div class="prog-bar-bg">
+            <div class="prog-bar-fill" id="dash-prog-bar"></div>
+          </div>
+          <div style="font-size:10px; font-weight:700; color:#64748B; margin-top:6px;" id="dash-prog-subtext">Calculez vos 3 trimestres pour voir votre bilan.</div>
         </div>
-      </div>
-
-      <div class="objective-banner" id="btn-open-objectif">
-        <div>
-          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase;">🎯 Objectif pour passer en classe supérieure</div>
-          <div style="font-size: 9px; opacity: 0.9;">Voir les détails et calculs personnalisés</div>
-        </div>
-        <div style="font-size:14px;">➔</div>
       </div>
 
       <div class="bottom-dual-btns">
-        <div class="btn-pill-premium btn-pill-premium-green" id="btn-nav-profile">
-          <div class="pill-icon-circle" style="color:var(--green-ztv);">👤</div>
+        <div class="btn-pill-premium" id="btn-open-certif">
+          <div class="pill-icon-circle">📜</div>
           <div>
-            <div style="font-size:12px; font-weight:900; color:#10B981;">MON PROFIL</div>
-            <div style="font-size:9.5px; color:var(--text-gray);">Voir et gérer mon compte</div>
+            <div style="font-size:13px; font-weight:900; color:var(--white);">Tableau d'Honneur</div>
+            <div style="font-size:11px; color:#FBBF24; font-weight:700; margin-top:2px;">Télécharger mon diplôme de réussite ZTV</div>
           </div>
         </div>
 
-        <div class="btn-pill-premium" id="btn-nav-certif">
-          <div class="pill-icon-circle">🏆</div>
+        <div class="btn-pill-premium btn-pill-premium-green" id="btn-open-ranks">
+          <div class="pill-icon-circle">📊</div>
           <div>
-            <div style="font-size:12px; font-weight:900; color:#F59E0B;">TABLEAU D'HONNEUR</div>
-            <div style="font-size:9.5px; color:var(--text-gray);">Voir mon tableau d'honneur</div>
+            <div style="font-size:13px; font-weight:900; color:var(--white);">Classement Général</div>
+            <div style="font-size:11px; color:#34D399; font-weight:700; margin-top:2px;">Voir les meilleurs élèves de l'application</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ================= 3. PAGE SAISIE DE TRIMESTRE ================= -->
-    <div id="view-trim-entry" class="page-view">
+    <div id="view-bulletin" class="page-view">
       <div class="bulletin-container">
         <div class="bulletin-header-top">
-          <button class="btn-back-link btn-back-dash">⬅️ Retour au tableau de bord</button>
-          <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" style="height:32px;" />
+          <button class="btn-back-link" id="btn-back-dash">
+            <span>⬅</span>
+            <span>Retour</span>
+          </button>
+          <div style="text-align:right;">
+            <div id="bulletin-trim-title" style="font-size:15px; font-weight:900; color:var(--orange-ztv);">1er Trimestre</div>
+            <div id="bulletin-user-class" style="font-size:11px; color:var(--text-gray); font-weight:700;">Classe</div>
+          </div>
         </div>
 
-        <div style="margin-bottom:14px;">
-          <h2 style="font-size:16px; font-weight:800;" id="trim-entry-title">Saisie des Moyennes - 1er Trimestre</h2>
-          <p style="font-size:11px; color:var(--text-gray);">Tous les coefficients sont entièrement modifiables par classe.</p>
+        <div style="text-align: center; margin-bottom: 16px;">
+          <button class="btn-direct-moyenne" id="btn-direct-moyenne-action">
+            <span>✨</span>
+            <span>J'ai déjà ma moyenne</span>
+          </button>
         </div>
 
-        <!-- NOUVELLE OPTION : SAISIE DIRECTE DE LA MOYENNE DU TRIMESTRE -->
-        <button type="button" id="btn-direct-average" style="
-          width:100%;
-          margin:0 0 14px;
-          padding:14px 16px;
-          border-radius:16px;
-          border:1.5px solid #818CF8;
-          background:linear-gradient(135deg,#312E81,#1E1B4B);
-          color:#FFF;
-          font-size:13px;
-          font-weight:900;
-          cursor:pointer;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          gap:9px;
-          box-shadow:0 8px 20px rgba(49,46,129,.25);
-          transition:var(--transition);
-        ">
-          <span style="font-size:18px;">✍️</span>
-          <span>J’ai déjà ma moyenne</span>
-        </button>
-
-        <table class="bulletin-table" id="bulletin">
+        <table class="bulletin-table">
           <thead>
             <tr>
-              <th>Discipline</th>
+              <th>Matières</th>
+              <th>Note / 20</th>
               <th>Coef.</th>
-              <th>Note</th>
               <th>Total</th>
             </tr>
           </thead>
-          <tbody>
-            <tr class="section-title-row"><td colspan="4">--- LETTRES ---</td></tr>
-            
-            <!-- BLOC DÉTAILLÉ DU FRANÇAIS (RÉSOLU : COEFFICIENT MODIFIABLE) -->
-            <tr data-subject="Français" class="main-subject-row">
-              <td><strong>🇫🇷 Français</strong></td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="4" id="coef-français" /></td>
-              <td id="calc-note-français" style="font-weight:800; color:var(--orange-ztv);">-</td>
-              <td class="tot-cell" id="calc-tot-français">-</td>
-            </tr>
-            <tr class="sub-discipline-row" data-sub-parent="Français" data-sub-key="comp_fr">
-              <td>└ Composition française</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef inp-sub-coef" value="2" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note inp-sub-note" /></td>
-              <td class="sub-tot-cell">-</td>
-            </tr>
-            <tr class="sub-discipline-row" data-sub-parent="Français" data-sub-key="expr_orale">
-              <td>└ Expression orale</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef inp-sub-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note inp-sub-note" /></td>
-              <td class="sub-tot-cell">-</td>
-            </tr>
-            <tr class="sub-discipline-row" data-sub-parent="Français" data-sub-key="orth_gram">
-              <td>└ Orthographe - grammaire</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef inp-sub-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note inp-sub-note" /></td>
-              <td class="sub-tot-cell">-</td>
-            </tr>
-
-            <!-- AUTRES MATIÈRES (TOUTES AVEC COEFFICIENTS MODIFIABLES) -->
-            <tr data-subject="Anglais">
-              <td>Anglais</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="2" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Espagnol">
-              <td>Espagnol</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Allemand">
-              <td>Allemand</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Histoire - Géographie">
-              <td>Histoire - Géographie</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="2" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-
-            <tr class="section-title-row"><td colspan="4">--- SCIENCES ---</td></tr>
-            <tr data-subject="Mathématiques">
-              <td>Mathématiques</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="3" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Physique - Chimie">
-              <td>Physique - Chimie</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="2" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="SVT">
-              <td>SVT</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="2" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-
-            <tr class="section-title-row"><td colspan="4">--- AUTRES MATIÈRES ---</td></tr>
-            <tr data-subject="Philosophie">
-              <td>Philosophie</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="2" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="EDHC">
-              <td>EDHC</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="EPS">
-              <td>EPS</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Arts plastiques">
-              <td>Arts plastiques</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Musique">
-              <td>🎵 Musique</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-            <tr data-subject="Conduite">
-              <td>🚗 Conduite</td>
-              <td><input type="number" min="0" step="0.5" class="inp-coef" value="1" /></td>
-              <td><input type="number" min="0" max="20" step="0.01" class="inp-note" /></td>
-              <td class="tot-cell">-</td>
-            </tr>
-
-            <tr class="summary-row">
-              <td colspan="2">Total Général</td>
-              <td id="total-coefs">0</td>
-              <td id="total-points">0.00</td>
-            </tr>
-          </tbody>
+          <tbody id="bulletin-tbody">
+            </tbody>
         </table>
 
-        <button class="btn-main-green" id="btn-save-trim">💾 ENREGISTRER ET REVENIR</button>
+        <button class="btn-main-green" id="btn-save-bulletin">
+          <span>💾 Enregistrer & Calculer la Moyenne</span>
+        </button>
       </div>
     </div>
 
-    <!-- ================= 4. PAGE MON PROFIL ================= -->
     <div id="view-profile" class="page-view">
-      <div style="padding:16px; display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn-back-link btn-back-dash">⬅️ Retour</button>
-        <button class="btn-back-link btn-creator-top" style="border-color:var(--orange-ztv); color:var(--orange-ztv);">👑 Créateur</button>
-      </div>
-
-      <div style="text-align:center;">
-        <h2 style="font-size: 18px; font-weight: 800;">👤 MON PROFIL ÉLÈVE</h2>
-        <p style="font-size: 11px; color: var(--text-gray);">Voir et gérer mon compte</p>
-      </div>
-
-      <div class="profile-card-box">
-        <img src="https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png" class="profile-avatar-large" id="profile-avatar-img" />
-        <h3 style="font-size: 18px; font-weight: 800;" id="prof-disp-fullname">Nom & Prénom</h3>
-        <p style="font-size: 12px; color: var(--green-ztv); font-weight: 700; margin-top:2px;" id="prof-disp-role">Élève Connecté(e)</p>
-
-        <div class="profile-field-list">
-          <div class="profile-field-item">
-            <span class="profile-field-label">Nom</span>
-            <span class="profile-field-value" id="prof-nom">--</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">Prénom</span>
-            <span class="profile-field-value" id="prof-prenom">--</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">Établissement</span>
-            <span class="profile-field-value" id="prof-etablissement">--</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">Classe</span>
-            <span class="profile-field-value" id="prof-classe">--</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">Ville</span>
-            <span class="profile-field-value" id="prof-ville">--</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">Pays</span>
-            <span class="profile-field-value" id="prof-pays">Côte d'Ivoire 🇨🇮</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">WhatsApp</span>
-            <span class="profile-field-value" id="prof-whatsapp">--</span>
-          </div>
-          <div class="profile-field-item">
-            <span class="profile-field-label">Création du compte</span>
-            <span class="profile-field-value" id="prof-created-date">--</span>
-          </div>
+      <div class="bulletin-container">
+        <div class="bulletin-header-top">
+          <button class="btn-back-link" id="btn-back-dash-prof">
+            <span>⬅</span>
+            <span>Retour</span>
+          </button>
+          <div style="font-size:15px; font-weight:900; color:var(--orange-ztv);">Mon Profil Élève</div>
         </div>
 
-        <div style="margin-top:18px; text-align:left;">
-          <h4 style="font-size:12px; font-weight:800; color:var(--orange-ztv); margin-bottom:10px;">📊 RÉSUMÉ DES RÉSULTATS</h4>
+        <div class="profile-card-box">
+          <img src="" id="prof-avatar" class="profile-avatar-large" alt="Photo Profil" />
+          <h2 id="prof-fullname" style="font-size:18px; font-weight:900; color:#FFF;">Nom Prénom</h2>
+          <p id="prof-classe" style="font-size:12px; color:var(--orange-ztv); font-weight:800; margin-top:4px;">Classe</p>
+
           <div class="profile-field-list">
             <div class="profile-field-item">
-              <span class="profile-field-label">1er Trimestre</span>
-              <span class="profile-field-value" id="prof-t1-val">-- /20</span>
+              <span class="profile-field-label">Genre</span>
+              <span class="profile-field-value" id="prof-genre">--</span>
             </div>
             <div class="profile-field-item">
-              <span class="profile-field-label">2e Trimestre</span>
-              <span class="profile-field-value" id="prof-t2-val">-- /20</span>
+              <span class="profile-field-label">Établissement</span>
+              <span class="profile-field-value" id="prof-etablissement">--</span>
             </div>
             <div class="profile-field-item">
-              <span class="profile-field-label">3e Trimestre</span>
-              <span class="profile-field-value" id="prof-t3-val">-- /20</span>
+              <span class="profile-field-label">Ville</span>
+              <span class="profile-field-value" id="prof-ville">--</span>
             </div>
             <div class="profile-field-item">
-              <span class="profile-field-label">Moyenne Annuelle</span>
-              <span class="profile-field-value" id="prof-annuel-val" style="color:var(--orange-ztv);">-- /20</span>
-            </div>
-            <div class="profile-field-item">
-              <span class="profile-field-label">Mention Annuelle</span>
-              <span class="profile-field-value" id="prof-mention-val">--</span>
+              <span class="profile-field-label">WhatsApp</span>
+              <span class="profile-field-value" id="prof-phone">--</span>
             </div>
           </div>
-        </div>
 
-        <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
-          <button class="btn-photo-gallery" id="btn-change-photo-prof">📷 Modifier ma photo</button>
-          <button class="btn-main-green" style="background:#EF4444; box-shadow:none;" id="btn-logout">🔒 Se déconnecter</button>
+          <button class="btn-main-green" id="btn-logout" style="background:#EF4444; box-shadow:none; margin-top:24px;">
+            <span>Se Déconnecter</span>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- ================= 5. PAGE CERTIFICAT TABLEAU D'HONNEUR ================= -->
     <div id="view-certif" class="page-view">
-      <div style="padding:16px; display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn-back-link btn-back-dash">⬅️ Retour</button>
-        <span style="font-size:12px; font-weight:800; color:var(--orange-ztv);">🎓 TABLEAU D'HONNEUR</span>
+      <div class="dash-header">
+        <button class="btn-back-link" id="btn-back-dash-cert">
+          <span>⬅</span>
+          <span>Retour</span>
+        </button>
+        <div style="font-size:14px; font-weight:900; color:var(--orange-ztv);">Tableau d'Honneur</div>
       </div>
 
-      <div class="portrait-cert-wrapper" id="cert-wrapper-content">
+      <div class="portrait-cert-wrapper">
         <div class="certificate-portrait-frame">
           <div class="cert-inner-border">
-            
             <div class="cert-header-vertical">
-              <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" class="cert-header-logo" alt="Logo ZTV Moyenne" />
-              <div>
-                <div class="cert-title-portrait">🏆 TABLEAU D'HONNEUR</div>
-                <div class="cert-subtitle-gold">ACADÉMIE ZTV EXCELLENCE</div>
-              </div>
-              <div style="font-size:24px;">🎖️</div>
+              <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" alt="ZTV Logo" class="cert-header-logo" />
+              <div class="cert-title-portrait">TABLEAU D'HONNEUR</div>
+              <div class="cert-subtitle-gold">ZAKARIA TV • EXCELLENCE SCOLAIRE</div>
             </div>
 
             <div class="cert-body-vertical">
-              <img src="https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png" class="cert-student-photo" id="cert-photo-img" />
-              <div>
-                <div style="font-size:9.5px; font-weight:800; color:#D97706; text-transform:uppercase;">Félicitations à :</div>
-                <div class="cert-student-fullname" id="cert-fullname">NOM & PRÉNOM</div>
-                <div class="cert-detail-line" style="margin-top:4px;">Élève en classe de <strong id="cert-classe" style="color:#0F172A;">--</strong></div>
-                <div class="cert-detail-line"><strong id="cert-school-name" style="color:#0F172A;">--</strong></div>
-                <div style="font-size:10px; font-style:italic; color:#64748B; margin-top:4px;">Pour son travail remarquable et sa constante persévérance.</div>
+              <img src="" id="cert-user-photo" class="cert-student-photo" alt="Photo Élève" />
+              <div class="cert-student-fullname" id="cert-user-fullname">ÉLÈVE EXEMPLAIRE</div>
+              <div class="cert-detail-line" id="cert-user-details">Classe de 3ème • Collège Exemple</div>
+              <div class="cert-detail-line" style="margin-top:4px; font-style:italic; color:#64748B;">A obtenu avec succès une excellente moyenne annuelle</div>
+
+              <div class="cert-badge-box">
+                <div>
+                  <div class="cert-badge-lbl">Moyenne Annuelle</div>
+                  <div class="cert-badge-val" id="cert-moyenne-val">15.50 / 20</div>
+                </div>
+                <div>
+                  <div class="cert-badge-lbl">Mention Officielle</div>
+                  <div class="cert-badge-mention" id="cert-mention-val">TABLEAU D'HONNEUR</div>
+                </div>
               </div>
             </div>
-
-            <div class="cert-badge-box">
-              <div>
-                <div class="cert-badge-lbl" id="cert-period-lbl">Moyenne Annuelle</div>
-                <div class="cert-badge-val" id="cert-annual-val">-- /20</div>
-              </div>
-              <div style="height:25px; width:1px; background:#F59E0B;"></div>
-              <div>
-                <div class="cert-badge-lbl">Mention</div>
-                <div class="cert-badge-mention" id="cert-mention-lbl">--</div>
-              </div>
-            </div>
-
-            <p style="font-size:10px; color:#334155; line-height:1.45; text-align:center; padding:0 4px; margin:10px 0; font-weight:600;">
-              Grâce à ton sérieux, ta discipline et ton goût de l'effort, tu mérites amplement ta place dans le <strong>TABLEAU D'HONNEUR</strong>. Continue de viser l'excellence !
-            </p>
 
             <div class="cert-footer-portrait">
-              <div style="text-align:left;">
-                <div style="font-size:9px; font-weight:800; color:#64748B;">Année scolaire : <span id="cert-school-year">2025-2026</span></div>
-                <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" style="height:18px; margin-top:4px;" />
+              <div>
+                <div class="cert-signature-title">Date de Délivrance</div>
+                <div style="font-size:10px; font-weight:800; color:#0F172A; margin-top:2px;" id="cert-date-val">2026</div>
               </div>
-
               <div style="text-align:right;">
-                <div class="cert-signature-title">Signature</div>
-                <div class="cert-signature-font">Zakaria Niampa</div>
+                <div class="cert-signature-title">La Direction Zakaria TV</div>
+                <div class="cert-signature-font">Zakaria TV</div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
 
-      <div id="cert-not-eligible-msg" style="display:none; padding: 20px; text-align: center;">
-        <div style="background: var(--bg-card); border: 1.5px solid var(--border-light); border-radius: var(--radius-xl); padding: 24px 18px; box-shadow: var(--shadow-card);">
-          <div style="font-size: 40px; margin-bottom: 12px;">❌</div>
-          <h3 style="font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 8px;">Tableau d'honneur non obtenu</h3>
-          <p style="font-size: 12px; color: var(--text-gray); line-height: 1.5;">
-            Pour obtenir le Tableau d'honneur, vous devez avoir une moyenne annuelle d'au moins 13/20.
-          </p>
-        </div>
-      </div>
-
-      <button class="btn-print-cert" id="btn-print-cert-el" onclick="window.print()">
-        <span>🖨️ Imprimer le Tableau d'honneur</span>
+      <button class="btn-print-cert" id="btn-print-cert-action">
+        <span>🖨️</span>
+        <span>Télécharger / Imprimer mon Diplôme</span>
       </button>
     </div>
 
-    <!-- ================= 6. PAGE MOYENNE D'ORIENTATION (CLASSE DE 3E) ================= -->
-    <div id="view-orientation" class="page-view">
-      <div style="padding:16px; display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn-back-link btn-back-dash">⬅️ Retour</button>
-        <span style="font-size:12px; font-weight:800; color:#818CF8;">🎯 ORIENTATION BEPC</span>
-      </div>
-
-      <div style="padding: 0 16px;">
-        <div style="background: linear-gradient(135deg, #1E1B4B, #312E81); border-radius: var(--radius-xl); padding: 18px; border: 1.5px solid #818CF8; margin-bottom: 16px;">
-          <h2 style="font-size: 16px; font-weight: 900; color:#FFF; margin-bottom: 4px;">🎯 Calcul de la Moyenne d'Orientation</h2>
-          <p style="font-size: 11px; color: #C7D2FE; line-height: 1.4;">
-            La moyenne minimale d'orientation requise pour un lycée public est de <strong>10/20</strong>.
-          </p>
+    <div id="view-ranks" class="page-view">
+      <div class="bulletin-container">
+        <div class="bulletin-header-top">
+          <button class="btn-back-link" id="btn-back-dash-rank">
+            <span>⬅</span>
+            <span>Retour</span>
+          </button>
+          <div style="font-size:15px; font-weight:900; color:var(--green-ztv);">Classement des Éléves</div>
         </div>
 
-        <!-- BOUTON RÉCUPÉRATION AUTOMATIQUE T3 -->
-        <button class="btn-main-green" id="btn-auto-fill-orientation" style="margin-bottom:16px; font-size:12px; padding:12px;">
-          <span>⚡ Récupérer automatiquement mes moyennes du 3e trimestre</span>
-        </button>
-
-        <div id="orient-result-card" style="background:#111827; border:2px solid var(--orange-ztv); border-radius:var(--radius-xl); padding:20px; text-align:center; margin-bottom:18px;">
-          <div style="font-size:11px; font-weight:800; color:var(--text-gray); text-transform:uppercase;">🎯 Moyenne d'Orientation Finale</div>
-          <div style="font-size:32px; font-weight:900; color:var(--orange-ztv); margin:6px 0;" id="orient-score-val">-- / 20</div>
-          <div style="font-size:11px; font-weight:700; color:#A5B4FC;" id="orient-appreciation-lbl">Veuillez renseigner vos moyennes et notes BEPC</div>
-        </div>
-
-        <h3 style="font-size:13px; font-weight:800; color:#FFF; margin-bottom:12px;">📝 Saisie des moyennes de classe et du BEPC</h3>
-
-        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
-          
-          <!-- FRANÇAIS -->
-          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:14px;">
-            <div style="font-size:12px; font-weight:800; color:#FFF; margin-bottom:8px;">🇫🇷 Composition Française (Coef. 2)</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">Moyenne Classe /20</label>
-                <input type="number" min="0" max="20" step="0.01" class="form-input inp-bepc" id="orient-mc-fr" placeholder="Classe /20" />
-              </div>
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">Note BEPC /20</label>
-                <input type="number" min="0" max="20" step="0.25" class="form-input inp-bepc" id="bepc-note-fr" placeholder="BEPC /20" />
-              </div>
-            </div>
+        <div id="ranks-list-container">
           </div>
-
-          <!-- MATHÉMATIQUES -->
-          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:14px;">
-            <div style="font-size:12px; font-weight:800; color:#FFF; margin-bottom:8px;">➗ Mathématiques (Coef. 2)</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">Moyenne Classe /20</label>
-                <input type="number" min="0" max="20" step="0.01" class="form-input inp-bepc" id="orient-mc-ma" placeholder="Classe /20" />
-              </div>
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">Note BEPC /20</label>
-                <input type="number" min="0" max="20" step="0.25" class="form-input inp-bepc" id="bepc-note-ma" placeholder="BEPC /20" />
-              </div>
-            </div>
-          </div>
-
-          <!-- PHYSIQUE-CHIMIE -->
-          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:14px;">
-            <div style="font-size:12px; font-weight:800; color:#FFF; margin-bottom:8px;">⚛️ Physique-Chimie (Coef. 1)</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">Moyenne Classe /20</label>
-                <input type="number" min="0" max="20" step="0.01" class="form-input inp-bepc" id="orient-mc-pc" placeholder="Classe /20" />
-              </div>
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">Note BEPC /20</label>
-                <input type="number" min="0" max="20" step="0.25" class="form-input inp-bepc" id="bepc-note-pc" placeholder="BEPC /20" />
-              </div>
-            </div>
-          </div>
-
-          <!-- ANGLAIS -->
-          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:14px;">
-            <div style="font-size:12px; font-weight:800; color:#FFF; margin-bottom:4px;">🇬🇧 Anglais (Coef. 1)</div>
-            <div style="margin-bottom:8px;">
-              <label style="font-size:9.5px; color:var(--text-gray);">Moyenne Classe /20</label>
-              <input type="number" min="0" max="20" step="0.01" class="form-input inp-bepc" id="orient-mc-an" placeholder="Classe /20" />
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">BEPC Écrit /20</label>
-                <input type="number" min="0" max="20" step="0.25" class="form-input inp-bepc" id="bepc-an-ecrit" placeholder="Écrit /20" />
-              </div>
-              <div>
-                <label style="font-size:9.5px; color:var(--text-gray);">BEPC Oral /20</label>
-                <input type="number" min="0" max="20" step="0.25" class="form-input inp-bepc" id="bepc-an-oral" placeholder="Oral /20" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <h3 style="font-size:13px; font-weight:800; color:#FFF; margin-bottom:10px;">📋 Détail Formule Officielle d'Orientation</h3>
-        <table class="bulletin-table" style="margin-bottom:30px;">
-          <thead>
-            <tr>
-              <th>Matière</th>
-              <th>Moy. Classe</th>
-              <th>BEPC</th>
-              <th>Total Mat.</th>
-              <th>Coef.</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>🇫🇷 Français</td>
-              <td id="rec-ma-fr">-</td>
-              <td id="rec-bepc-fr">-</td>
-              <td id="rec-tot-fr" style="font-weight:900; color:var(--orange-ztv);">-</td>
-              <td>2</td>
-            </tr>
-            <tr>
-              <td>➗ Mathématiques</td>
-              <td id="rec-ma-ma">-</td>
-              <td id="rec-bepc-ma">-</td>
-              <td id="rec-tot-ma" style="font-weight:900; color:var(--orange-ztv);">-</td>
-              <td>2</td>
-            </tr>
-            <tr>
-              <td>⚛️ Physique-Chimie</td>
-              <td id="rec-ma-pc">-</td>
-              <td id="rec-bepc-pc">-</td>
-              <td id="rec-tot-pc" style="font-weight:900; color:var(--orange-ztv);">-</td>
-              <td>1</td>
-            </tr>
-            <tr>
-              <td>🇬🇧 Anglais</td>
-              <td id="rec-ma-an">-</td>
-              <td id="rec-bepc-an">-</td>
-              <td id="rec-tot-an" style="font-weight:900; color:var(--orange-ztv);">-</td>
-              <td>1</td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </div>
 
-    <!-- ================= 7. ESPACE CONNEXION ADMINISTRATEUR ================= -->
-    <div id="view-admin-login" class="page-view active">
-      <div style="padding: 16px; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 12px; font-weight: 800; color: var(--orange-ztv);">🔐 ESPACE SÉCURISÉ</span>
-      </div>
-
-      <div style="text-align: center; margin-top: 20px;">
-        <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" style="height: 60px;" />
-        <h2 style="font-size: 18px; font-weight: 900; margin-top: 10px;">ADMINISTRATEUR ZTV</h2>
-        <p style="font-size: 11px; color: var(--text-gray);">Connexion au panneau de gestion</p>
-      </div>
-
-      <div class="auth-card" style="margin-top: 24px;">
-        <div class="form-group">
-          <input type="text" class="form-input" id="admin-user-input" placeholder="Nom d'utilisateur" />
+    <div class="modal-overlay" id="modal-orientation">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <span>🎓</span>
+            <span>Orientation 3ème</span>
+          </div>
+          <button class="modal-close-btn" id="btn-close-orient">✕</button>
         </div>
-        <div class="form-group">
-          <input type="password" class="form-input" id="admin-pass-input" placeholder="Mot de passe" />
+
+        <div style="font-size:12px; color:var(--text-gray); margin-bottom:14px; line-height:1.4;">
+          L'orientation en classe de 2nde dépend de vos moyennes en <strong>Français, Mathématiques, Physique-Chimie et SVT</strong>.
         </div>
-        <button class="btn-main-green" id="btn-admin-login">
-          <span>Connexion Administrateur</span>
-          <span>➔</span>
-        </button>
-        <div class="auth-error-msg" id="admin-login-err">
-          Identifiants Administrateur incorrects.
+
+        <div id="orient-result-box" style="background:#111827; border:1px solid var(--border-light); border-radius:12px; padding:14px; text-align:center;">
+          <div style="font-size:11px; color:var(--text-gray); font-weight:700;">FILIÈRE RECOMMANDÉE</div>
+          <div id="orient-filiere-title" style="font-size:20px; font-weight:900; color:var(--orange-ztv); margin:6px 0;">--</div>
+          <div id="orient-filiere-desc" style="font-size:11px; color:#FFF; font-weight:600; line-height:1.3;">Saisissez vos notes pour calculer votre orientation.</div>
         </div>
       </div>
     </div>
 
-    <!-- ================= 8. TABLEAU DE BORD ADMINISTRATEUR ================= -->
-    <div id="view-admin-dashboard" class="page-view">
+    <div id="view-admin" class="page-view">
       <div class="dash-header">
-        <div>
-          <div style="font-size: 11px; color: var(--orange-ztv); font-weight: 800;">PANNEAU D'ADMINISTRATION</div>
-          <div style="font-size: 15px; font-weight: 900;">ZTV Admin 👑</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">👑</span>
+          <div>
+            <div style="font-size:15px; font-weight:900; color:var(--orange-ztv);">Administration ZTV</div>
+            <div style="font-size:11px; color:var(--text-gray); font-weight:700;">Gestion globale des élèves</div>
+          </div>
         </div>
-        <button class="btn-back-link" style="padding: 6px 12px;" id="btn-admin-logout">Déconnexion</button>
-      </div>
-
-      <div style="margin: 0 16px 16px 16px; background: linear-gradient(135deg, #1B2133 0%, #111827 100%); border: 1.5px solid var(--orange-ztv); border-radius: var(--radius-xl); padding: 16px;">
-        <div style="font-size: 12px; font-weight: 800; color: var(--orange-ztv); text-transform: uppercase;">🔗 Gestion du lien Application Élèves</div>
-        <p style="font-size: 10.5px; color: var(--text-gray); margin-top: 4px;">Utilisez ou partagez ce lien unique destinées aux élèves.</p>
-        <button class="btn-main-green" style="margin-top: 12px; font-size: 13px; padding: 12px;" id="btn-open-eleve-link">
-          <span>📱 Copier/Ouvrir le lien Élèves</span>
-          <span>➔</span>
+        <button class="btn-creator-top" id="btn-admin-logout" style="background:#EF4444; border:none;">
+          <span>Déconnexion</span>
         </button>
       </div>
 
       <div class="admin-stats-grid">
         <div class="admin-stat-card">
-          <div class="admin-stat-lbl">👤 Comptes créés</div>
-          <div class="admin-stat-num" id="stat-comptes">0</div>
+          <div class="admin-stat-lbl">Inscrits</div>
+          <div class="admin-stat-num" id="admin-total-users">0</div>
         </div>
         <div class="admin-stat-card">
-          <div class="admin-stat-lbl">🧮 Calculs effectués</div>
-          <div class="admin-stat-num" id="stat-calculs">0</div>
-        </div>
-        <div class="admin-stat-card" style="grid-column: span 2;">
-          <div class="admin-stat-lbl">👥 Tous les participants</div>
-          <div class="admin-stat-num" id="stat-participants" style="color:var(--green-ztv);">0</div>
+          <div class="admin-stat-lbl">Calculs</div>
+          <div class="admin-stat-num" id="admin-total-calculs">0</div>
         </div>
       </div>
 
       <div class="admin-nav-grid">
-        <button class="admin-nav-btn" id="btn-admin-view-comptes">
-          <span style="font-size:20px;">👤</span>
-          <span>Comptes créés</span>
+        <button class="admin-nav-btn" id="btn-admin-view-users">
+          <span style="font-size:20px;">👥</span>
+          <span>Voir Inscrits</span>
         </button>
         <button class="admin-nav-btn" id="btn-admin-view-calculs">
           <span style="font-size:20px;">🧮</span>
-          <span>Calculs effectués</span>
-        </button>
-        <button class="admin-nav-btn" id="btn-admin-view-participants">
-          <span style="font-size:20px;">👥</span>
-          <span>Tous les participants</span>
-        </button>
-        <button class="admin-nav-btn" id="btn-admin-view-security">
-          <span style="font-size:20px;">🔐</span>
-          <span>Comptes Réseau</span>
+          <span>Activité Calculs</span>
         </button>
       </div>
 
-      <div style="padding: 0 16px;" id="admin-content-area"></div>
+      <div style="padding:0 16px;" id="admin-content-area">
+        </div>
     </div>
 
-    <!-- ================= 9. MODALES ================= -->
-    <div class="modal-overlay" id="modal-container">
-      <div class="modal-card">
+    <div class="modal" id="modal-creator-pass">
+      <div class="modal-content" style="max-width:320px;">
+        <h3 style="font-size:16px; font-weight:900; color:var(--orange-ztv); margin-bottom:12px; text-align:center;">🔒 Accès Créateur</h3>
+        <p style="font-size:11px; color:var(--text-gray); text-align:center; margin-bottom:14px;">Entrez le code secret pour accéder à l'administration.</p>
+        
+        <input type="password" class="form-input" id="creator-code-input" placeholder="Code secret" style="text-align:center; margin-bottom:14px;" />
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-secondary" id="btn-close-creator-modal" style="padding:12px; font-weight:800;">Annuler</button>
+          <button class="btn-main-green" id="btn-submit-creator-code" style="margin-top:0; padding:12px; font-size:13px;">Valider</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-direct-moyenne">
+      <div class="modal-card" style="text-align: center;">
         <div class="modal-header">
-          <div class="modal-title" id="modal-title-text">Titre Modale</div>
-          <div class="modal-close-btn" id="btn-close-modal">✕</div>
+          <div class="modal-title" style="width: 100%; justify-content: center; color: var(--orange-ztv);">
+            <span>✨</span>
+            <span id="direct-modal-title">Saisie Directe de la Moyenne</span>
+          </div>
+          <button class="modal-close-btn" id="btn-close-direct-modal">✕</button>
         </div>
-        <div id="modal-body-content"></div>
+
+        <p style="font-size: 13px; font-weight: 700; color: #E2E8F0; margin: 16px 0; line-height: 1.5;">
+          « Veuillez entrer votre moyenne trimestrielle, Zakaria TV vous remercie. »
+        </p>
+
+        <div class="form-group" style="margin-top: 20px;">
+          <input type="number" step="0.01" min="0" max="20" class="form-input" id="direct-moyenne-input" placeholder="Ex: 13.75" style="text-align: center; font-size: 18px; font-weight: 900; color: var(--orange-ztv);" />
+        </div>
+
+        <button class="btn-main-green" id="btn-confirm-direct-moyenne" style="margin-top: 16px;">
+          <span>✅ Valider la Moyenne</span>
+        </button>
       </div>
     </div>
 
-    <div class="modal" id="modal-creator">
-        <div class="modal-content" style="max-width: 480px; text-align: center; border: 2px solid var(--civ-orange);">
-            <div style="display: flex; justify-content: flex-end;">
-                <button class="btn btn-secondary" style="padding: 2px 8px;" id="btn-close-modal-creator">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            
-            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 1rem; align-items: center;">
-                <img src="https://i.postimg.cc/rwHDL8ZX/FB-IMG-1747729710808.jpg" alt="Niampa Zakaria" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--civ-orange); box-shadow: 0 0 15px rgba(255, 130, 0, 0.5);">
-                <img src="https://i.postimg.cc/Gh1PZj8d/file-00000000fccc81f48328834e4f23b593.png" alt="ZTV Logo" style="width: 80px; height: 80px; border-radius: 16px; object-fit: cover; border: 2px solid var(--civ-green);">
-            </div>
-
-            <h2 style="color: var(--civ-orange); font-size: 1.4rem;">Niampa Zakaria</h2>
-            <p style="color: var(--civ-green); font-weight: 800; font-size: 0.9rem; margin-top: 2px;">Créateur de ZTV</p>
-
-            <div style="background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin: 1rem 0; text-align: left; font-size: 0.88rem; line-height: 1.6;">
-                <p><i class="fa-solid fa-user-graduate" style="color:var(--civ-orange);"></i> <strong>Statut :</strong> Élève en classe de 3e</p>
-                <p><i class="fa-solid fa-school" style="color:var(--civ-orange);"></i> <strong>Établissement :</strong> Lycée Moderne de Bangolo ( CÔTE D'IVOIRE 🇨🇮 )</p>
-                <p><i class="fa-solid fa-cake-candles" style="color:var(--civ-orange);"></i> <strong>Âge :</strong> 15 ans</p>
-                <p><i class="fa-solid fa-video" style="color:var(--civ-orange);"></i> <strong>Activité :</strong> Créateur de contenus sur les phénomènes mystérieux</p>
-                <p><i class="fa-solid fa-tv" style="color:var(--civ-orange);"></i> <strong>Nom de marque :</strong> ZTV</p>
-                <p><i class="fa-brands fa-tiktok" style="color:var(--civ-orange);"></i> <strong>Compte TikTok :</strong> zakaria tv</p>
-            </div>
-
-            <p style="font-size: 0.8rem; color: var(--text-sub); font-style: italic;">« Plateforme éducative conçue pour le calcul de vos moyennes »</p>
-        </div>
-    </div>
-
-    <!-- ================= 10. BOUTON WHATSAPP / ASSISTANT ================= -->
-    <a href="https://wa.me/2250799591024" target="_blank" class="whatsapp-float-btn" title="Nous contacter sur WhatsApp">
-      <img src="https://i.postimg.cc/C5n1chQY/images-(1)-(25).jpg" alt="Assistant" />
+    <a href="https://wa.me/2250799591024" target="_blank" class="whatsapp-float-btn" title="Contacter le support WhatsApp">
+      <img src="https://i.postimg.cc/d1h7Xh3r/file-00000000676481f885e3532421312384.png" alt="WhatsApp Support" />
     </a>
 
   </div>
 
-  <!-- FIREBASE SDK V12 MODULAR IMPLEMENTATION -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-analytics.js";
-    import { 
-      getAuth, 
-      createUserWithEmailAndPassword, 
-      signInWithEmailAndPassword, 
-      signOut, 
-      onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
-    import { 
-      getDatabase, 
-      ref, 
-      set, 
-      update, 
-      get, 
-      onValue, 
-      remove 
-    } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, get, push, child, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    // CONFIGURATION OFFICIELLE PROJET FIREBASE ztv--moyenne-a940e
+    // CONFIGURATION FIREBASE
     const firebaseConfig = {
-      apiKey: "AIzaSyADG3-if6Wyt8vETrUYov142xgmzu0h5QU",
-      authDomain: "ztv--moyenne-a940e.firebaseapp.com",
-      databaseURL: "https://ztv--moyenne-a940e-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "ztv--moyenne-a940e",
-      storageBucket: "ztv--moyenne-a940e.firebasestorage.app",
-      messagingSenderId: "541098812183",
-      appId: "1:541098812183:web:c38a3ab65a0a28db5c8d52",
-      measurementId: "G-3VSE4XG62K"
+      databaseURL: "https://ztvconcours-default-rtdb.firebaseio.com"
     };
 
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const auth = getAuth(app);
     const database = getDatabase(app);
 
-    let activeTrimestre = 1;
-    let registeredUsers = [];
+    // ÉTATS GLOBAUX
     let currentUser = null;
+    let currentTrimestre = 1;
+    let registeredUsers = [];
+    let tempBase64Photo = "";
 
-    let trimestresData = {
-      1: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} },
-      2: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} },
-      3: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} }
+    // PROGRAMMES MATIÈRES PAR CLASSE DE CÔTE D'IVOIRE
+    const PROGRAMMES = {
+      "6ème": [
+        { cat: "LITTÉRAIRE", name: "Composition Française", coef: 2 },
+        { cat: "LITTÉRAIRE", name: "Orthographe et Grammaire", coef: 1 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EDHC", coef: 1 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "5ème": [
+        { cat: "LITTÉRAIRE", name: "Composition Française", coef: 2 },
+        { cat: "LITTÉRAIRE", name: "Orthographe et Grammaire", coef: 1 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EDHC", coef: 1 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "4ème": [
+        { cat: "LITTÉRAIRE", name: "Composition Française", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Orthographe et Grammaire", coef: 1 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 4 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EDHC", coef: 1 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "3ème": [
+        { cat: "LITTÉRAIRE", name: "Composition Française", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Orthographe et Grammaire", coef: 1 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 4 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EDHC", coef: 1 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "2nde A": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 5 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 4 },
+        { cat: "LITTÉRAIRE", name: "Allemand / Espagnol", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 3 },
+        { cat: "AUTRES", name: "Philosophie", coef: 2 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "2nde C": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 6 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 5 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 3 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "1ère A": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 5 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 4 },
+        { cat: "LITTÉRAIRE", name: "LV2 (Esp/All)", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 2 },
+        { cat: "SCIENTIFIQUE", name: "SVT / PC", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 4 },
+        { cat: "AUTRES", name: "Philosophie", coef: 3 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "1ère C": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 7 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 6 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 3 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "1ère D": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 5 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 5 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 5 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "Tle A": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 5 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 4 },
+        { cat: "LITTÉRAIRE", name: "LV2 (Esp/All)", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 2 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 4 },
+        { cat: "AUTRES", name: "Philosophie", coef: 5 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "Tle C": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 8 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 6 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 3 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "Philosophie", coef: 3 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ],
+      "Tle D": [
+        { cat: "LITTÉRAIRE", name: "Français", coef: 3 },
+        { cat: "LITTÉRAIRE", name: "Anglais", coef: 3 },
+        { cat: "SCIENTIFIQUE", name: "Mathématiques", coef: 5 },
+        { cat: "SCIENTIFIQUE", name: "Physique-Chimie", coef: 5 },
+        { cat: "SCIENTIFIQUE", name: "SVT", coef: 6 },
+        { cat: "AUTRES", name: "Histoire-Géographie", coef: 2 },
+        { cat: "AUTRES", name: "Philosophie", coef: 3 },
+        { cat: "AUTRES", name: "EPS", coef: 1 }
+      ]
     };
 
-    function nameToEmail(name) {
-      const clean = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-      return clean + "@ztv-moyenne.app";
+    // NOUVELLES MODALES
+    const modalDirectMoyenne = document.getElementById('modal-direct-moyenne');
+    const btnDirectMoyenneAction = document.getElementById('btn-direct-moyenne-action');
+    const btnCloseDirectModal = document.getElementById('btn-close-direct-modal');
+    const btnConfirmDirectMoyenne = document.getElementById('btn-confirm-direct-moyenne');
+    const directMoyenneInput = document.getElementById('direct-moyenne-input');
+    const directModalTitle = document.getElementById('direct-modal-title');
+
+    if (btnDirectMoyenneAction) {
+      btnDirectMoyenneAction.onclick = () => {
+        if (directModalTitle) {
+          directModalTitle.textContent = `Saisie Directe (${currentTrimestre}${currentTrimestre === 1 ? 'er' : 'e'} Trimestre)`;
+        }
+        directMoyenneInput.value = "";
+        modalDirectMoyenne.classList.add('active');
+      };
     }
 
-    function showToast(message) {
+    if (btnCloseDirectModal) {
+      btnCloseDirectModal.onclick = () => {
+        modalDirectMoyenne.classList.remove('active');
+      };
+    }
+
+    if (btnConfirmDirectMoyenne) {
+      btnConfirmDirectMoyenne.onclick = async () => {
+        const val = parseFloat(directMoyenneInput.value.replace(',', '.'));
+        if (isNaN(val) || val < 0 || val > 20) {
+          alert("Veuillez saisir une moyenne valide entre 0 et 20.");
+          return;
+        }
+
+        if (!currentUser) return;
+
+        if (!currentUser.notes) currentUser.notes = {};
+        currentUser.notes[`t${currentTrimestre}`] = val;
+
+        await set(ref(database, 'eleves/' + currentUser.uid), currentUser);
+        showToast(`Moyenne ${currentTrimestre}${currentTrimestre === 1 ? 'er' : 'e'} Trimestre enregistrée !`);
+        modalDirectMoyenne.classList.remove('active');
+        
+        updateDashboardView();
+        showPage('view-dashboard');
+      };
+    }
+
+    // UTILITAIRES
+    function showToast(text) {
       const toast = document.getElementById('ztv-toast');
       const toastText = document.getElementById('toast-text');
-      if (toastText) toastText.innerText = message || "Enregistré";
-      if (toast) {
+      if (toast && toastText) {
+        toastText.textContent = text;
         toast.classList.add('show');
-        setTimeout(() => { toast.classList.remove('show'); }, 2200);
+        setTimeout(() => toast.classList.remove('show'), 2500);
       }
     }
 
-    function switchPage(pageId) {
+    function showPage(pageId) {
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
-      const targetPage = document.getElementById(pageId);
-      if (targetPage) {
-        targetPage.classList.add('active');
-      }
-      if (pageId === 'view-orientation') {
-        preparerPageOrientation();
-      }
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add('active');
     }
 
-    function switchAuthTab(tab) {
-      const loginBtn = document.getElementById('tab-login-btn');
-      const regBtn = document.getElementById('tab-register-btn');
-      const loginForm = document.getElementById('form-login-content');
-      const regForm = document.getElementById('form-register-content');
+    // AUTHENTIFICATION - ONGLETS
+    const tabLogin = document.getElementById('tab-login-btn');
+    const tabReg = document.getElementById('tab-register-btn');
+    const formLogin = document.getElementById('form-login-content');
+    const formReg = document.getElementById('form-register-content');
 
-      document.getElementById('login-error-msg').style.display = 'none';
-      document.getElementById('reg-error-msg').style.display = 'none';
-
-      if (tab === 'login') {
-        loginBtn.classList.add('active'); regBtn.classList.remove('active');
-        loginForm.style.display = 'block'; regForm.style.display = 'none';
-      } else {
-        regBtn.classList.add('active'); loginBtn.classList.remove('active');
-        loginForm.style.display = 'none'; regForm.style.display = 'block';
-      }
-    }
-
-    function updateAppPhotos() {
-      const photoSrc = (currentUser && currentUser.photo) ? currentUser.photo : "https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png";
-      if (document.getElementById('dash-avatar-img')) document.getElementById('dash-avatar-img').src = photoSrc;
-      if (document.getElementById('profile-avatar-img')) document.getElementById('profile-avatar-img').src = photoSrc;
-      if (document.getElementById('cert-photo-img')) document.getElementById('cert-photo-img').src = photoSrc;
-    }
-
-    function checkClasse3emeUI() {
-      const classe = (currentUser && currentUser.classe) ? currentUser.classe : document.getElementById('reg-classe').value;
-      const is3eme = (classe === "3ème" || classe === "3e" || classe === "3E");
-      if (document.getElementById('card-orientation-3eme-wrapper')) {
-        document.getElementById('card-orientation-3eme-wrapper').style.display = is3eme ? "block" : "none";
-      }
-    }
-
-    function meGetMention(moyenne) {
-      if (moyenne === null || isNaN(moyenne)) return "--";
-      if (moyenne < 10) return "Ajourné / Insuffisant";
-      if (moyenne < 12) return "Passable";
-      if (moyenne < 14) return "Assez Bien";
-      if (moyenne < 16) return "Bien";
-      if (moyenne < 18) return "Très Bien";
-      return "Excellente / Félicitations";
-    }
-
-    // SAUVEGARDE EN LIGNE SUR REALTIME DATABASE ELEVES/{UID}
-    async function syncUserToFirebase(user) {
-      if (!user || !user.uid) return;
-
-      let totalCalculs = 0;
-      if (user.trimestresData) {
-        [1, 2, 3].forEach(t => {
-          if (user.trimestresData[t] && user.trimestresData[t].moyenne !== null) {
-            totalCalculs++;
-          }
-        });
-      }
-      if (user.moyenneOrientation) totalCalculs++;
-
-      const payload = {
-        uid: user.uid,
-        nom: user.nom || "",
-        prenom: user.prenom || "",
-        fullname: user.fullname || "",
-        etablissement: user.etablissement || "",
-        classe: user.classe || "",
-        ville: user.ville || "",
-        pays: user.pays || "Côte d'Ivoire 🇨🇮",
-        whatsapp: user.whatsapp || "",
-        dateCreation: user.dateCreation || new Date().toLocaleDateString('fr-FR'),
-        photo: user.photo || "https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png",
-        trimestresData: user.trimestresData || trimestresData,
-        moyenneOrientation: user.moyenneOrientation || null,
-        notesBEPC: user.notesBEPC || null,
-        calculsEffectues: totalCalculs,
-        derniereMiseAJour: Date.now()
+    if (tabLogin && tabReg) {
+      tabLogin.onclick = () => {
+        tabLogin.classList.add('active');
+        tabReg.classList.remove('active');
+        formLogin.style.display = 'block';
+        formReg.style.display = 'none';
       };
-
-      try {
-        await update(ref(database, 'eleves/' + user.uid), payload);
-        localStorage.setItem('ztv_cache_user_' + user.uid, JSON.stringify(payload));
-      } catch (err) {
-        console.error("❌ Erreur de synchronisation Realtime Database:", err);
-      }
-    }
-
-    function updateProfileDisplay() {
-      if (!currentUser) return;
-      if (document.getElementById('dash-user-name')) document.getElementById('dash-user-name').innerText = currentUser.fullname + " 👋";
-      if (document.getElementById('prof-disp-fullname')) document.getElementById('prof-disp-fullname').innerText = currentUser.fullname;
-      if (document.getElementById('prof-nom')) document.getElementById('prof-nom').innerText = currentUser.nom || "--";
-      if (document.getElementById('prof-prenom')) document.getElementById('prof-prenom').innerText = currentUser.prenom || "--";
-      if (document.getElementById('prof-etablissement')) document.getElementById('prof-etablissement').innerText = currentUser.etablissement || "--";
-      if (document.getElementById('prof-classe')) document.getElementById('prof-classe').innerText = currentUser.classe || "--";
-      if (document.getElementById('prof-ville')) document.getElementById('prof-ville').innerText = currentUser.ville || "--";
-      if (document.getElementById('prof-pays')) document.getElementById('prof-pays').innerText = currentUser.pays || "Côte d'Ivoire 🇨🇮";
-      if (document.getElementById('prof-whatsapp')) document.getElementById('prof-whatsapp').innerText = currentUser.whatsapp || "--";
-      if (document.getElementById('prof-created-date')) document.getElementById('prof-created-date').innerText = currentUser.dateCreation || "--";
-
-      if (document.getElementById('cert-fullname')) document.getElementById('cert-fullname').innerText = currentUser.fullname;
-      if (document.getElementById('cert-school-name')) document.getElementById('cert-school-name').innerText = currentUser.etablissement || "Établissement Scolaire";
-      if (document.getElementById('cert-classe')) document.getElementById('cert-classe').innerText = currentUser.classe || "Non spécifiée";
-    }
-
-    // INSCRIPTION VIA FIREBASE AUTH
-    async function actionRegister() {
-      const nom = document.getElementById('reg-nom').value.trim();
-      const prenom = document.getElementById('reg-prenom').value.trim();
-      const pass = document.getElementById('reg-pass').value.trim();
-      const errBox = document.getElementById('reg-error-msg');
-
-      errBox.style.display = 'none';
-
-      if (!nom || !prenom || !pass) {
-        errBox.innerText = "Veuillez remplir tous les champs obligatoires (Nom, Prénom, Mot de passe).";
-        errBox.style.display = 'block';
-        return;
-      }
-
-      if (!/^\d{6,}$/.test(pass)) {
-        errBox.innerText = "⚠️ Le mot de passe doit être composé d'au moins 6 chiffres.";
-        errBox.style.display = 'block';
-        return;
-      }
-
-      const fullname = (nom + " " + prenom).trim();
-      const email = nameToEmail(fullname);
-
-      try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-        const user = userCredential.user;
-
-        const profileData = {
-          uid: user.uid,
-          nom: nom,
-          prenom: prenom,
-          fullname: fullname,
-          etablissement: document.getElementById('reg-etablissement').value.trim(),
-          ville: document.getElementById('reg-ville').value.trim(),
-          classe: document.getElementById('reg-classe').value,
-          whatsapp: document.getElementById('reg-whatsapp').value.trim(),
-          pays: document.getElementById('reg-pays').value,
-          dateCreation: new Date().toLocaleDateString('fr-FR'),
-          photo: "https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png",
-          trimestresData: {
-            1: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} },
-            2: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} },
-            3: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} }
-          }
-        };
-
-        currentUser = profileData;
-        trimestresData = currentUser.trimestresData;
-
-        await syncUserToFirebase(currentUser);
-        updateProfileDisplay();
-        updateAppPhotos();
-        checkClasse3emeUI();
-        switchPage('view-dashboard');
-        actualiserMoyennesGlobales();
-        showToast("Compte créé avec succès");
-      } catch (error) {
-        console.error("❌ Erreur d'inscription:", error);
-        if (error.code === 'auth/email-already-in-use') {
-          errBox.innerText = "Ces informations ont déjà un compte actif. Veuillez vous connecter.";
-          setTimeout(() => switchAuthTab('login'), 2000);
-        } else if (error.code === 'auth/weak-password') {
-          errBox.innerText = "Le mot de passe est trop faible. Veuillez saisir au moins 6 chiffres.";
-        } else {
-          errBox.innerText = "Erreur lors de la création du compte : " + error.message;
-        }
-        errBox.style.display = 'block';
-      }
-    }
-
-    // CONNEXION VIA FIREBASE AUTH
-    async function actionLogin() {
-      const loginInput = document.getElementById('login-fullname').value.trim();
-      const passInput = document.getElementById('login-pass').value.trim();
-      const errBox = document.getElementById('login-error-msg');
-
-      errBox.style.display = 'none';
-
-      if (!loginInput || !passInput) {
-        errBox.innerText = "Vos informations sont incorrectes. Veuillez vérifier vos informations et réessayer.";
-        errBox.style.display = 'block';
-        return;
-      }
-
-      const email = nameToEmail(loginInput);
-
-      try {
-        const userCredential = await signInWithEmailAndPassword(auth, email, passInput);
-        const user = userCredential.user;
-
-        const snapshot = await get(ref(database, 'eleves/' + user.uid));
-        if (snapshot.exists()) {
-          currentUser = snapshot.val();
-          currentUser.uid = user.uid;
-          trimestresData = currentUser.trimestresData || trimestresData;
-          updateProfileDisplay();
-          updateAppPhotos();
-          checkClasse3emeUI();
-          switchPage('view-dashboard');
-          actualiserMoyennesGlobales();
-          showToast("Connexion réussie");
-        }
-      } catch (error) {
-        console.error("❌ Erreur de connexion:", error);
-        errBox.innerText = "Vos informations sont incorrectes. Veuillez vérifier vos informations et réessayer.";
-        errBox.style.display = 'block';
-      }
-    }
-
-    // DÉCONNEXION
-    async function actionLogout() {
-      try {
-        await signOut(auth);
-        currentUser = null;
-        trimestresData = {
-          1: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} },
-          2: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} },
-          3: { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} }
-        };
-        switchPage('view-auth');
-        showToast("Déconnecté");
-      } catch (err) {
-        console.error("❌ Erreur de déconnexion:", err);
-      }
-    }
-
-    function openTrimPage(tNum) {
-      activeTrimestre = tNum;
-      document.getElementById('trim-entry-title').innerText = "Saisie des Moyennes - " + tNum + (tNum === 1 ? "er" : "e") + " Trimestre";
-      
-      const currentTrim = trimestresData[tNum] || {};
-      const subs = currentTrim.subjects || {};
-      const subSubs = currentTrim.subSubjects || {};
-
-      // Réinitialiser / Charger sous-notes Français & Coefs
-      document.querySelectorAll('.sub-discipline-row[data-sub-parent="Français"]').forEach(tr => {
-        const key = tr.getAttribute('data-sub-key');
-        const noteInp = tr.querySelector('.inp-sub-note');
-        const coefInp = tr.querySelector('.inp-sub-coef');
-        if (subSubs['Français'] && subSubs['Français'][key] !== undefined) {
-          noteInp.value = subSubs['Français'][key].note !== null && subSubs['Français'][key].note !== undefined ? subSubs['Français'][key].note : "";
-          if (subSubs['Français'][key].coef) coefInp.value = subSubs['Français'][key].coef;
-        } else {
-          noteInp.value = "";
-        }
-      });
-
-      // Réinitialiser / Charger les autres matières & Coefs modifiables
-      const rows = document.querySelectorAll('#bulletin tbody tr[data-subject]');
-      rows.forEach(tr => {
-        const subject = tr.getAttribute('data-subject');
-        if (subject === "Français") {
-          if (subs["Français"] && subs["Français"].coef) {
-            document.getElementById('coef-français').value = subs["Français"].coef;
-          }
-        } else {
-          const noteInp = tr.querySelector('.inp-note');
-          const coefInp = tr.querySelector('.inp-coef');
-          if (subs[subject]) {
-            if (noteInp) noteInp.value = subs[subject].note !== null && subs[subject].note !== undefined ? subs[subject].note : "";
-            if (coefInp && subs[subject].coef) coefInp.value = subs[subject].coef;
-          } else {
-            if (noteInp) noteInp.value = "";
-          }
-        }
-      });
-
-      recalculerBulletin();
-      switchPage('view-trim-entry');
-    }
-
-    function recalculerBulletin() {
-      let totalCoefs = 0;
-      let totalPoints = 0;
-
-      // 1. Calcul Français (sous-matières)
-      let frSumPts = 0;
-      let frSumCoefs = 0;
-      document.querySelectorAll('.sub-discipline-row[data-sub-parent="Français"]').forEach(tr => {
-        const coef = parseFloat(tr.querySelector('.inp-sub-coef').value) || 0;
-        const noteVal = tr.querySelector('.inp-sub-note').value;
-        const cellTot = tr.querySelector('.sub-tot-cell');
-        
-        if (noteVal !== "") {
-          const note = parseFloat(noteVal);
-          const tot = note * coef;
-          frSumPts += tot;
-          frSumCoefs += coef;
-          cellTot.innerText = tot.toFixed(2);
-        } else {
-          cellTot.innerText = "-";
-        }
-      });
-
-      const frCoefGlobal = parseFloat(document.getElementById('coef-français').value) || 0;
-      const cellFrNote = document.getElementById('calc-note-français');
-      const cellFrTot = document.getElementById('calc-tot-français');
-
-      if (frSumCoefs > 0) {
-        const frMoyenneNote = frSumPts / frSumCoefs;
-        const frTotalPts = frMoyenneNote * frCoefGlobal;
-        cellFrNote.innerText = frMoyenneNote.toFixed(2);
-        cellFrTot.innerText = frTotalPts.toFixed(2);
-
-        totalCoefs += frCoefGlobal;
-        totalPoints += frTotalPts;
-      } else {
-        cellFrNote.innerText = "-";
-        cellFrTot.innerText = "-";
-      }
-
-      // 2. Calcul des autres matières
-      const rows = document.querySelectorAll('#bulletin tbody tr[data-subject]');
-      rows.forEach(tr => {
-        const subject = tr.getAttribute('data-subject');
-        if (subject !== "Français") {
-          const coef = parseFloat(tr.querySelector('.inp-coef').value) || 0;
-          const noteInp = tr.querySelector('.inp-note');
-          const cellTot = tr.querySelector('.tot-cell');
-
-          if (noteInp && noteInp.value !== "") {
-            const note = parseFloat(noteInp.value);
-            const tot = note * coef;
-            cellTot.innerText = tot.toFixed(2);
-            totalCoefs += coef;
-            totalPoints += tot;
-          } else {
-            if (cellTot) cellTot.innerText = "-";
-          }
-        }
-      });
-
-      document.getElementById('total-coefs').innerText = totalCoefs.toFixed(1);
-      document.getElementById('total-points').innerText = totalPoints.toFixed(2);
-
-      return { totalCoefs, totalPoints };
-    }
-
-    function enregistrerTrimestre() {
-      const { totalCoefs, totalPoints } = recalculerBulletin();
-      const subs = {};
-      const subSubs = { Français: {} };
-
-      // Sauvegarde des sous-matières Français
-      document.querySelectorAll('.sub-discipline-row[data-sub-parent="Français"]').forEach(tr => {
-        const key = tr.getAttribute('data-sub-key');
-        const coef = parseFloat(tr.querySelector('.inp-sub-coef').value) || 0;
-        const noteVal = tr.querySelector('.inp-sub-note').value;
-        subSubs.Français[key] = {
-          coef: coef,
-          note: noteVal !== "" ? parseFloat(noteVal) : null
-        };
-      });
-
-      // Sauvegarde Français principal
-      const frMoyText = document.getElementById('calc-note-français').innerText;
-      const frCoef = parseFloat(document.getElementById('coef-français').value) || 0;
-      subs['Français'] = {
-        coef: frCoef,
-        note: frMoyText !== "-" ? parseFloat(frMoyText) : null
+      tabReg.onclick = () => {
+        tabReg.classList.add('active');
+        tabLogin.classList.remove('active');
+        formReg.style.display = 'block';
+        formLogin.style.display = 'none';
       };
-
-      // Sauvegarde des autres matières
-      const rows = document.querySelectorAll('#bulletin tbody tr[data-subject]');
-      rows.forEach(tr => {
-        const subject = tr.getAttribute('data-subject');
-        if (subject !== "Français") {
-          const coef = parseFloat(tr.querySelector('.inp-coef').value) || 0;
-          const noteInp = tr.querySelector('.inp-note');
-          subs[subject] = {
-            coef: coef,
-            note: noteInp && noteInp.value !== "" ? parseFloat(noteInp.value) : null
-          };
-        }
-      });
-
-      const moyFinal = totalCoefs > 0 ? parseFloat((totalPoints / totalCoefs).toFixed(2)) : null;
-
-      trimestresData[activeTrimestre] = {
-        points: totalPoints,
-        coefs: totalCoefs,
-        moyenne: moyFinal,
-        subjects: subs,
-        subSubjects: subSubs
-      };
-
-      if (currentUser) {
-        currentUser.trimestresData = trimestresData;
-        syncUserToFirebase(currentUser);
-      }
-
-      actualiserMoyennesGlobales();
-      showToast("Trimestre " + activeTrimestre + " enregistré");
-      switchPage('view-dashboard');
     }
 
-    function actualiserMoyennesGlobales() {
-      const t1 = trimestresData[1] ? trimestresData[1].moyenne : null;
-      const t2 = trimestresData[2] ? trimestresData[2].moyenne : null;
-      const t3 = trimestresData[3] ? trimestresData[3].moyenne : null;
+    // SELECTION PHOTO DANS LA GALERIE (BASE64)
+    const btnSelectPhoto = document.getElementById('btn-select-photo');
+    const filePhotoInput = document.getElementById('reg-photo-file');
+    const txtSelectPhoto = document.getElementById('txt-select-photo');
 
-      document.getElementById('val-t1').innerText = t1 !== null ? t1.toFixed(2) + " /20" : "-- /20";
-      document.getElementById('val-t2').innerText = t2 !== null ? t2.toFixed(2) + " /20" : "-- /20";
-      document.getElementById('val-t3').innerText = t3 !== null ? t3.toFixed(2) + " /20" : "-- /20";
-
-      if (document.getElementById('prof-t1-val')) document.getElementById('prof-t1-val').innerText = t1 !== null ? t1.toFixed(2) + " /20" : "-- /20";
-      if (document.getElementById('prof-t2-val')) document.getElementById('prof-t2-val').innerText = t2 !== null ? t2.toFixed(2) + " /20" : "-- /20";
-      if (document.getElementById('prof-t3-val')) document.getElementById('prof-t3-val').innerText = t3 !== null ? t3.toFixed(2) + " /20" : "-- /20";
-
-      // CALCUL ANNUEL AVEC PONDÉRATION (Coef 1, 2, 2)
-      let sumPonderation = 0;
-      let totalCoefsAnnuel = 0;
-
-      if (t1 !== null) { sumPonderation += t1 * 1; totalCoefsAnnuel += 1; }
-      if (t2 !== null) { sumPonderation += t2 * 2; totalCoefsAnnuel += 2; }
-      if (t3 !== null) { sumPonderation += t3 * 2; totalCoefsAnnuel += 2; }
-
-      let moyAnnuelle = null;
-      if (totalCoefsAnnuel > 0) {
-        moyAnnuelle = parseFloat((sumPonderation / totalCoefsAnnuel).toFixed(2));
-      }
-
-      const valAnnuelEl = document.getElementById('val-annual');
-      const valMentionEl = document.getElementById('val-mention');
-      const valDecisionEl = document.getElementById('val-decision');
-
-      if (moyAnnuelle !== null) {
-        valAnnuelEl.innerText = moyAnnuelle.toFixed(2) + " /20";
-        const mention = meGetMention(moyAnnuelle);
-        valMentionEl.innerText = mention;
-        valDecisionEl.innerText = moyAnnuelle >= 10 ? "Admis(e)" : "Ajourné(e)";
-        valDecisionEl.style.color = moyAnnuelle >= 10 ? "var(--green-ztv)" : "#EF4444";
-
-        if (document.getElementById('prof-annuel-val')) document.getElementById('prof-annuel-val').innerText = moyAnnuelle.toFixed(2) + " /20";
-        if (document.getElementById('prof-mention-val')) document.getElementById('prof-mention-val').innerText = mention;
-
-        if (document.getElementById('cert-annual-val')) document.getElementById('cert-annual-val').innerText = moyAnnuelle.toFixed(2) + " /20";
-        if (document.getElementById('cert-mention-lbl')) document.getElementById('cert-mention-lbl').innerText = mention;
-      } else {
-        valAnnuelEl.innerText = "-- /20";
-        valMentionEl.innerText = "--";
-        valDecisionEl.innerText = "--";
-        valDecisionEl.style.color = "var(--text-gray)";
-      }
-
-      // Progression
-      let countFilled = 0;
-      if (t1 !== null) countFilled++;
-      if (t2 !== null) countFilled++;
-      if (t3 !== null) countFilled++;
-      const pct = Math.round((countFilled / 3) * 100);
-
-      const circlePct = document.getElementById('circle-pct');
-      const barFill = document.getElementById('bar-fill');
-      const progDesc = document.getElementById('prog-desc');
-
-      if (circlePct) circlePct.innerText = pct + "%";
-      if (barFill) barFill.style.width = pct + "%";
-      if (progDesc) {
-        if (pct === 0) progDesc.innerText = "Renseignez vos moyennes par trimestre";
-        else if (pct < 100) progDesc.innerText = countFilled + " sur 3 trimestres complétés";
-        else progDesc.innerText = "Année scolaire complète !";
-      }
-
-      // Éligibilité Diplôme
-      const certWrapper = document.getElementById('cert-wrapper-content');
-      const certNotEligible = document.getElementById('cert-not-eligible-msg');
-      const btnPrint = document.getElementById('btn-print-cert-el');
-
-      if (moyAnnuelle !== null && moyAnnuelle >= 13) {
-        if (certWrapper) certWrapper.style.display = 'block';
-        if (certNotEligible) certNotEligible.style.display = 'none';
-        if (btnPrint) btnPrint.style.display = 'flex';
-      } else {
-        if (certWrapper) certWrapper.style.display = 'none';
-        if (certNotEligible) certNotEligible.style.display = 'block';
-        if (btnPrint) btnPrint.style.display = 'none';
-      }
-    }
-
-    // GESTION DU CALCUL DE MOYENNE D'ORIENTATION (3EME)
-    function preparerPageOrientation() {
-      if (trimestresData[3] && trimestresData[3].subjects) {
-        const s = trimestresData[3].subjects;
-        if (s["Français"] && s["Français"].note !== null && !document.getElementById('orient-mc-fr').value) {
-          document.getElementById('orient-mc-fr').value = s["Français"].note;
-        }
-        if (s["Mathématiques"] && s["Mathématiques"].note !== null && !document.getElementById('orient-mc-ma').value) {
-          document.getElementById('orient-mc-ma').value = s["Mathématiques"].note;
-        }
-        if (s["Physique - Chimie"] && s["Physique - Chimie"].note !== null && !document.getElementById('orient-mc-pc').value) {
-          document.getElementById('orient-mc-pc').value = s["Physique - Chimie"].note;
-        }
-        if (s["Anglais"] && s["Anglais"].note !== null && !document.getElementById('orient-mc-an').value) {
-          document.getElementById('orient-mc-an').value = s["Anglais"].note;
-        }
-      }
-      calculerOrientation();
-    }
-
-    function autoRemplirOrientationT3() {
-      if (trimestresData[3] && trimestresData[3].subjects) {
-        const s = trimestresData[3].subjects;
-        if (s["Français"] && s["Français"].note !== null) document.getElementById('orient-mc-fr').value = s["Français"].note;
-        if (s["Mathématiques"] && s["Mathématiques"].note !== null) document.getElementById('orient-mc-ma').value = s["Mathématiques"].note;
-        if (s["Physique - Chimie"] && s["Physique - Chimie"].note !== null) document.getElementById('orient-mc-pc').value = s["Physique - Chimie"].note;
-        if (s["Anglais"] && s["Anglais"].note !== null) document.getElementById('orient-mc-an').value = s["Anglais"].note;
-        calculerOrientation();
-        showToast("Moyennes T3 récupérées");
-      } else {
-        alert("Veuillez d'abord remplir vos moyennes du 3e trimestre.");
-      }
-    }
-
-    function calculerOrientation() {
-      const mcFr = parseFloat(document.getElementById('orient-mc-fr').value) || 0;
-      const bepcFr = parseFloat(document.getElementById('bepc-note-fr').value) || 0;
-
-      const mcMa = parseFloat(document.getElementById('orient-mc-ma').value) || 0;
-      const bepcMa = parseFloat(document.getElementById('bepc-note-ma').value) || 0;
-
-      const mcPc = parseFloat(document.getElementById('orient-mc-pc').value) || 0;
-      const bepcPc = parseFloat(document.getElementById('bepc-note-pc').value) || 0;
-
-      const mcAn = parseFloat(document.getElementById('orient-mc-an').value) || 0;
-      const bepcAnE = parseFloat(document.getElementById('bepc-an-ecrit').value) || 0;
-      const bepcAnO = parseFloat(document.getElementById('bepc-an-oral').value) || 0;
-      const bepcAnMoy = (bepcAnE + bepcAnO) / (bepcAnE && bepcAnO ? 2 : 1);
-
-      // Calcul par discipline
-      const totFr = (mcFr + bepcFr) / (mcFr && bepcFr ? 2 : 1);
-      const totMa = (mcMa + bepcMa) / (mcMa && bepcMa ? 2 : 1);
-      const totPc = (mcPc + bepcPc) / (mcPc && bepcPc ? 2 : 1);
-      const totAn = (mcAn + bepcAnMoy) / (mcAn && bepcAnMoy ? 2 : 1);
-
-      document.getElementById('rec-ma-fr').innerText = mcFr ? mcFr.toFixed(2) : "-";
-      document.getElementById('rec-bepc-fr').innerText = bepcFr ? bepcFr.toFixed(2) : "-";
-      document.getElementById('rec-tot-fr').innerText = totFr ? totFr.toFixed(2) : "-";
-
-      document.getElementById('rec-ma-ma').innerText = mcMa ? mcMa.toFixed(2) : "-";
-      document.getElementById('rec-bepc-ma').innerText = bepcMa ? bepcMa.toFixed(2) : "-";
-      document.getElementById('rec-tot-ma').innerText = totMa ? totMa.toFixed(2) : "-";
-
-      document.getElementById('rec-ma-pc').innerText = mcPc ? mcPc.toFixed(2) : "-";
-      document.getElementById('rec-bepc-pc').innerText = bepcPc ? bepcPc.toFixed(2) : "-";
-      document.getElementById('rec-tot-pc').innerText = totPc ? totPc.toFixed(2) : "-";
-
-      document.getElementById('rec-ma-an').innerText = mcAn ? mcAn.toFixed(2) : "-";
-      document.getElementById('rec-bepc-an').innerText = bepcAnMoy ? bepcAnMoy.toFixed(2) : "-";
-      document.getElementById('rec-tot-an').innerText = totAn ? totAn.toFixed(2) : "-";
-
-      // PONDÉRATION GLOABALE ORIENTATION (Fr: 2, Ma: 2, Pc: 1, An: 1) = Total Coef 6
-      const scoreOrientation = (totFr * 2 + totMa * 2 + totPc * 1 + totAn * 1) / 6;
-
-      const valEl = document.getElementById('orient-score-val');
-      const appEl = document.getElementById('orient-appreciation-lbl');
-
-      if (!isNaN(scoreOrientation) && scoreOrientation > 0) {
-        valEl.innerText = scoreOrientation.toFixed(2) + " / 20";
-        if (scoreOrientation >= 10) {
-          appEl.innerText = "🎉 Orientable en Seconde Générale (Lycée Public)";
-          appEl.style.color = "var(--green-ztv)";
-        } else {
-          appEl.innerText = "⚠️ Risque de non-orientation en Lycée Public (< 10/20)";
-          appEl.style.color = "#EF4444";
-        }
-
-        if (currentUser) {
-          currentUser.moyenneOrientation = scoreOrientation.toFixed(2);
-          currentUser.notesBEPC = {
-            mcFr, bepcFr, mcMa, bepcMa, mcPc, bepcPc, mcAn, bepcAnE, bepcAnO
-          };
-          syncUserToFirebase(currentUser);
-        }
-      } else {
-        valEl.innerText = "-- / 20";
-        appEl.innerText = "Veuillez renseigner vos moyennes et notes BEPC";
-        appEl.style.color = "#A5B4FC";
-      }
-    }
-
-    // MODALE SAISIE DIRECTE DE LA MOYENNE
-    function ouvrirModaleSaisieDirecte() {
-      const modal = document.getElementById('modal-container');
-      const title = document.getElementById('modal-title-text');
-      const body = document.getElementById('modal-body-content');
-
-      title.innerHTML = "✍️ Saisie directe - " + activeTrimestre + (activeTrimestre === 1 ? "er" : "e") + " Trimestre";
-      
-      const currentVal = trimestresData[activeTrimestre] && trimestresData[activeTrimestre].moyenne !== null ? trimestresData[activeTrimestre].moyenne : "";
-
-      body.innerHTML = `
-        <p style="font-size:11.5px; color:var(--text-gray); margin-bottom:14px; line-height:1.4;">
-          Si vous connaissez déjà votre moyenne générale du trimestre, vous pouvez la saisir directement ici sans remplir toutes les matières.
-        </p>
-        <div class="form-group">
-          <label style="font-size:11px; font-weight:700; color:var(--orange-ztv); margin-bottom:6px; display:block;">Moyenne du ${activeTrimestre}${activeTrimestre === 1 ? 'er' : 'e'} trimestre (/20) :</label>
-          <input type="number" min="0" max="20" step="0.01" class="form-input" id="direct-moyenne-input" value="${currentVal}" placeholder="Exemple: 14.50" />
-        </div>
-        <button class="btn-main-green" id="btn-save-direct-moyenne" style="margin-top:10px;">Enregistrer cette moyenne</button>
-      `;
-
-      modal.classList.add('active');
-
-      document.getElementById('btn-save-direct-moyenne').addEventListener('click', () => {
-        const valInp = document.getElementById('direct-moyenne-input').value;
-        if (valInp !== "") {
-          const moy = parseFloat(valInp);
-          if (moy >= 0 && moy <= 20) {
-            trimestresData[activeTrimestre] = {
-              points: moy * 10,
-              coefs: 10,
-              moyenne: moy,
-              subjects: {},
-              subSubjects: {}
-            };
-            if (currentUser) {
-              currentUser.trimestresData = trimestresData;
-              syncUserToFirebase(currentUser);
-            }
-            actualiserMoyennesGlobales();
-            showToast("Moyenne enregistrée");
-            modal.classList.remove('active');
-            switchPage('view-dashboard');
-          } else {
-            alert("La moyenne doit être comprise entre 0 et 20.");
-          }
-        }
-      });
-    }
-
-    // MODALE OBJECTIF
-    function ouvrirModaleObjectif() {
-      const modal = document.getElementById('modal-container');
-      const title = document.getElementById('modal-title-text');
-      const body = document.getElementById('modal-body-content');
-
-      title.innerHTML = "🎯 Objectif Passation Classe Supérieure";
-
-      const t1 = trimestresData[1] ? trimestresData[1].moyenne : null;
-      const t2 = trimestresData[2] ? trimestresData[2].moyenne : null;
-
-      let explication = "";
-
-      if (t1 !== null && t2 !== null) {
-        // Formule: (T1*1 + T2*2 + T3*2) / 5 = 10 => T3 = (50 - T1 - 2*T2)/2
-        const cibleT3 = (50 - t1 - (2 * t2)) / 2;
-        if (cibleT3 <= 0) {
-          explication = `<div style="color:var(--green-ztv); font-weight:800; font-size:13px;">Félicitations ! Vous avez déjà accumulé suffisamment de points pour valider votre année. Continuez ainsi au 3e trimestre !</div>`;
-        } else if (cibleT3 > 20) {
-          explication = `<div style="color:#EF4444; font-weight:800; font-size:12.5px;">Pour atteindre 10/20 de moyenne annuelle, il vous faudrait obtenir <strong>${cibleT3.toFixed(2)}/20</strong> au 3e trimestre. Donnez le meilleur de vous-même !</div>`;
-        } else {
-          explication = `<div style="font-size:13px; font-weight:800; color:#FFF;">Pour passer en classe supérieure (10/20 annuel), vous devez obtenir au minimum :</div>
-          <div style="font-size:28px; font-weight:900; color:var(--orange-ztv); margin:10px 0;">${cibleT3.toFixed(2)} / 20</div>
-          <div style="font-size:11px; color:var(--text-gray);">au 3ème trimestre (Coefficient 2).</div>`;
-        }
-      } else if (t1 !== null) {
-        explication = `<div style="font-size:12px; color:#FFF;">Pour valider votre année avec au moins 10/20 de moyenne générale annuelle, maintenez une moyenne supérieure ou égale à <strong>10/20</strong> aux trimestres 2 et 3.</div>`;
-      } else {
-        explication = `<div style="font-size:12px; color:var(--text-gray);">Veuillez renseigner au minimum la moyenne du 1er trimestre pour calculer votre objectif personnalisé.</div>`;
-      }
-
-      body.innerHTML = `
-        <div style="text-align:center; padding:10px 0;">
-          ${explication}
-        </div>
-      `;
-
-      modal.classList.add('active');
-    }
-
-    // BOUTON CHANGEMENT PHOTO DE PROFIL
-    function changerPhotoProfil() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.onchange = e => {
+    if (btnSelectPhoto && filePhotoInput) {
+      btnSelectPhoto.onclick = () => filePhotoInput.click();
+      filePhotoInput.onchange = (e) => {
         const file = e.target.files[0];
         if (file) {
           const reader = new FileReader();
-          reader.onload = event => {
-            const base64Photo = event.target.result;
-            if (currentUser) {
-              currentUser.photo = base64Photo;
-              updateAppPhotos();
-              syncUserToFirebase(currentUser);
-              showToast("Photo de profil mise à jour");
-            }
+          reader.onload = (event) => {
+            tempBase64Photo = event.target.result;
+            txtSelectPhoto.textContent = "Photo sélectionnée !";
+            btnSelectPhoto.style.borderColor = "#09A63D";
           };
           reader.readAsDataURL(file);
         }
       };
-      input.click();
     }
 
-    // ================= ESPACE ADMINISTRATEUR ZTV MOYENNE =================
-    async function connexionAdmin() {
-      const userVal = document.getElementById('admin-user-input').value.trim();
-      const passVal = document.getElementById('admin-pass-input').value.trim();
-      const errEl = document.getElementById('admin-login-err');
+    // ACTION INSCRIPTION
+    const btnRegister = document.getElementById('btn-register-action');
+    if (btnRegister) {
+      btnRegister.onclick = async () => {
+        const nom = document.getElementById('reg-nom').value.trim();
+        const prenom = document.getElementById('reg-prenom').value.trim();
+        const genre = document.getElementById('reg-genre').value;
+        const classe = document.getElementById('reg-classe').value;
+        const etab = document.getElementById('reg-etablissement').value.trim();
+        const ville = document.getElementById('reg-ville').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const pass = document.getElementById('reg-pass').value.trim();
+        const err = document.getElementById('reg-error-msg');
 
-      if (userVal === "Zakariatv" && passVal === "Zakaria0799") {
-        errEl.style.display = 'none';
-        switchPage('view-admin-dashboard');
-        chargerDonneesAdmin();
-        showToast("Bienvenue Zakaria");
+        if (!nom || !prenom || !genre || !classe || !etab || !ville || !phone || pass.length < 6) {
+          err.style.display = 'block';
+          return;
+        }
+        err.style.display = 'none';
+
+        const uid = 'user_' + Date.now();
+        const avatar = tempBase64Photo || (genre === 'M' 
+          ? 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' 
+          : 'https://cdn-icons-png.flaticon.com/512/3135/3135789.png');
+
+        const newUser = {
+          uid,
+          fullname: `${nom} ${prenom}`,
+          nom, prenom, genre, classe, etablissement: etab, ville, phone, pass,
+          avatar,
+          notes: { t1: null, t2: null, t3: null },
+          created_at: new Date().toISOString()
+        };
+
+        await set(ref(database, 'eleves/' + uid), newUser);
+        currentUser = newUser;
+        showToast("Compte créé avec succès !");
+        updateDashboardView();
+        showPage('view-dashboard');
+      };
+    }
+
+    // ACTION CONNEXION
+    const btnLogin = document.getElementById('btn-login-action');
+    if (btnLogin) {
+      btnLogin.onclick = async () => {
+        const nameInput = document.getElementById('login-fullname').value.trim().toLowerCase();
+        const passInput = document.getElementById('login-pass').value.trim();
+        const err = document.getElementById('login-error-msg');
+
+        const snapshot = await get(child(ref(database), 'eleves'));
+        if (snapshot.exists()) {
+          const usersObj = snapshot.val();
+          const found = Object.values(usersObj).find(u => u.fullname.toLowerCase() === nameInput && u.pass === passInput);
+
+          if (found) {
+            currentUser = found;
+            err.style.display = 'none';
+            showToast("Connexion réussie !");
+            updateDashboardView();
+            showPage('view-dashboard');
+            return;
+          }
+        }
+        err.style.display = 'block';
+      };
+    }
+
+    // MOT DE PASSE OUBLIÉ (REDIRECTION WHATSAPP)
+    const linkForgot = document.getElementById('link-forgot-pass');
+    if (linkForgot) {
+      linkForgot.onclick = (e) => {
+        e.preventDefault();
+        window.open('https://wa.me/2250799591024?text=Bonjour,%20j\'ai%20oubli%C3%A9%20mon%20mot%20de%20passe%20sur%20l\'application%20ZTV%20Moyenne.', '_blank');
+      };
+    }
+
+    // MISE À JOUR DE LA VUE DASHBOARD
+    function updateDashboardView() {
+      if (!currentUser) return;
+
+      document.getElementById('dash-user-avatar').src = currentUser.avatar;
+      document.getElementById('dash-user-name').textContent = currentUser.fullname;
+      document.getElementById('dash-user-sub').textContent = `${currentUser.classe} • ${currentUser.etablissement}`;
+
+      const t1 = currentUser.notes?.t1;
+      const t2 = currentUser.notes?.t2;
+      const t3 = currentUser.notes?.t3;
+
+      document.getElementById('dash-moy-t1').textContent = t1 !== null && t1 !== undefined ? `${parseFloat(t1).toFixed(2)} / 20` : "-- / 20";
+      document.getElementById('dash-moy-t2').textContent = t2 !== null && t2 !== undefined ? `${parseFloat(t2).toFixed(2)} / 20` : "-- / 20";
+      document.getElementById('dash-moy-t3').textContent = t3 !== null && t3 !== undefined ? `${parseFloat(t3).toFixed(2)} / 20` : "-- / 20";
+
+      // CALCUL MOYENNE ANNUELLE
+      let count = 0; let sum = 0;
+      if (t1 !== null && t1 !== undefined) { sum += parseFloat(t1); count++; }
+      if (t2 !== null && t2 !== undefined) { sum += parseFloat(t2); count++; }
+      if (t3 !== null && t3 !== undefined) { sum += parseFloat(t3); count++; }
+
+      const annualMoy = count > 0 ? (sum / count) : null;
+      const moyAnnuelleEl = document.getElementById('dash-moy-annuelle');
+      const mentionAnnuelleEl = document.getElementById('dash-mention-annuelle');
+
+      if (annualMoy !== null) {
+        moyAnnuelleEl.textContent = `${annualMoy.toFixed(2)} / 20`;
+        let mention = "Passable";
+        if (annualMoy >= 16) mention = "Excellent";
+        else if (annualMoy >= 14) mention = "Très Bien";
+        else if (annualMoy >= 12) mention = "Bien";
+        else if (annualMoy >= 10) mention = "Assez Bien";
+        else mention = "Insuffisant";
+        mentionAnnuelleEl.textContent = mention;
+
+        // BARRE DE PROGRESSION & POURCENTAGE
+        const pct = Math.min(100, Math.round((annualMoy / 20) * 100));
+        document.getElementById('dash-prog-circle').textContent = `${pct}%`;
+        const bar = document.getElementById('dash-prog-bar');
+        bar.style.width = `${pct}%`;
+        if (annualMoy >= 10) {
+          bar.style.background = "#09A63D";
+          document.getElementById('dash-prog-circle').style.borderColor = "#09A63D";
+        } else {
+          bar.style.background = "#EF4444";
+          document.getElementById('dash-prog-circle').style.borderColor = "#EF4444";
+        }
       } else {
-        errEl.innerText = "Identifiants Administrateur incorrects.";
-        errEl.style.display = 'block';
+        moyAnnuelleEl.textContent = "-- / 20";
+        mentionAnnuelleEl.textContent = "--";
+        document.getElementById('dash-prog-circle').textContent = "0%";
+        document.getElementById('dash-prog-bar').style.width = "0%";
+      }
+
+      // AFFICHAGE ORIENTATION POUR LA 3ÈME
+      const bannerOrient = document.getElementById('banner-orientation-3eme');
+      if (currentUser.classe === '3ème') {
+        bannerOrient.style.display = 'flex';
+      } else {
+        bannerOrient.style.display = 'none';
       }
     }
 
-    function chargerDonneesAdmin() {
-      const elevesRef = ref(database, 'eleves');
-      onValue(elevesRef, (snapshot) => {
-        registeredUsers = [];
-        let totalCalculsG = 0;
+    // OUVERTURE DE LA PAGE BULLETIN POUR UN TRIMESTRE
+    function openBulletin(trim) {
+      currentTrimestre = trim;
+      document.getElementById('bulletin-trim-title').textContent = `${trim}${trim === 1 ? 'er' : 'ème'} Trimestre`;
+      document.getElementById('bulletin-user-class').textContent = currentUser ? currentUser.classe : "";
 
-        if (snapshot.exists()) {
-          const data = snapshot.val();
-          Object.keys(data).forEach(key => {
-            const el = data[key];
-            registeredUsers.push(el);
-            if (el.calculsEffectues) {
-              totalCalculsG += el.calculsEffectues;
-            }
-          });
+      const tbody = document.getElementById('bulletin-tbody');
+      tbody.innerHTML = "";
+
+      const progs = PROGRAMMES[currentUser.classe] || PROGRAMMES["3ème"];
+
+      let currentCat = "";
+      progs.forEach((m, idx) => {
+        if (m.cat !== currentCat) {
+          currentCat = m.cat;
+          const trCat = document.createElement('tr');
+          trCat.className = 'section-title-row';
+          trCat.innerHTML = `<td colspan="4">${currentCat}</td>`;
+          tbody.appendChild(trCat);
         }
 
-        document.getElementById('stat-comptes').innerText = registeredUsers.length;
-        document.getElementById('stat-calculs').innerText = totalCalculsG;
-        document.getElementById('stat-participants').innerText = registeredUsers.length;
-
-        afficherVueAdminComptes();
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.name}</td>
+          <td><input type="number" step="0.25" min="0" max="20" class="inp-note" data-idx="${idx}" placeholder="--"></td>
+          <td><input type="number" min="1" max="10" class="inp-coef" value="${m.coef}"></td>
+          <td class="total-mat">--</td>
+        `;
+        tbody.appendChild(tr);
       });
+
+      // LIGNE DE RÉSUMÉ FINAL EN BAS DU TABLEAU
+      const trSum = document.createElement('tr');
+      trSum.className = 'summary-row';
+      trSum.innerHTML = `
+        <td>MOYENNE GÉNÉRALE</td>
+        <td colspan="3" id="bulletin-calc-res" style="text-align:right; padding-right:16px;">-- / 20</td>
+      `;
+      tbody.appendChild(trSum);
+
+      showPage('view-bulletin');
     }
 
-    function afficherVueAdminComptes() {
-      const container = document.getElementById('admin-content-area');
-      if (!container) return;
+    document.getElementById('btn-open-trim1').onclick = () => openBulletin(1);
+    document.getElementById('btn-open-trim2').onclick = () => openBulletin(2);
+    document.getElementById('btn-open-trim3').onclick = () => openBulletin(3);
 
-      let html = `<h3 style="font-size:14px; font-weight:800; color:#FFF; margin-bottom:12px;">👤 Liste des Comptes Élèves (${registeredUsers.length})</h3>`;
+    document.getElementById('btn-back-dash').onclick = () => showPage('view-dashboard');
+    document.getElementById('btn-back-dash-prof').onclick = () => showPage('view-dashboard');
+    document.getElementById('btn-back-dash-cert').onclick = () => showPage('view-dashboard');
+    document.getElementById('btn-back-dash-rank').onclick = () => showPage('view-dashboard');
 
-      if (registeredUsers.length === 0) {
-        html += `<p style="font-size:11px; color:var(--text-gray);">Aucun compte enregistré pour le moment.</p>`;
-      } else {
-        registeredUsers.forEach(u => {
+    // SAUVEGARDER BULLETIN ET CALCULER LA MOYENNE
+    document.getElementById('btn-save-bulletin').onclick = async () => {
+      let totalPoints = 0;
+      let totalCoefs = 0;
+
+      const rows = document.querySelectorAll('#bulletin-tbody tr:not(.section-title-row):not(.summary-row)');
+      rows.forEach(r => {
+        const note = parseFloat(r.querySelector('.inp-note').value.replace(',', '.'));
+        const coef = parseFloat(r.querySelector('.inp-coef').value);
+
+        if (!isNaN(note) && !isNaN(coef)) {
+          totalPoints += note * coef;
+          totalCoefs += coef;
+          r.querySelector('.total-mat').textContent = (note * coef).toFixed(2);
+        }
+      });
+
+      if (totalCoefs === 0) {
+        alert("Veuillez remplir au moins une note.");
+        return;
+      }
+
+      const moyTrim = totalPoints / totalCoefs;
+      document.getElementById('bulletin-calc-res').textContent = `${moyTrim.toFixed(2)} / 20`;
+
+      if (!currentUser.notes) currentUser.notes = {};
+      currentUser.notes[`t${currentTrimestre}`] = moyTrim;
+
+      await set(ref(database, 'eleves/' + currentUser.uid), currentUser);
+      showToast(`Moyenne T${currentTrimestre} calculée et enregistrée !`);
+      updateDashboardView();
+      showPage('view-dashboard');
+    };
+
+    // PROFIL & DÉCONNEXION
+    document.getElementById('btn-open-profile').onclick = () => {
+      if (!currentUser) return;
+      document.getElementById('prof-avatar').src = currentUser.avatar;
+      document.getElementById('prof-fullname').textContent = currentUser.fullname;
+      document.getElementById('prof-classe').textContent = currentUser.classe;
+      document.getElementById('prof-genre').textContent = currentUser.genre === 'M' ? 'Masculin' : 'Féminin';
+      document.getElementById('prof-etablissement').textContent = currentUser.etablissement;
+      document.getElementById('prof-ville').textContent = currentUser.ville;
+      document.getElementById('prof-phone').textContent = currentUser.phone;
+      showPage('view-profile');
+    };
+
+    document.getElementById('btn-logout').onclick = () => {
+      currentUser = null;
+      showToast("Déconnecté");
+      showPage('view-auth');
+    };
+
+    // DIPLÔME DE RÉUSSITE - TABLEAU D'HONNEUR
+    document.getElementById('btn-open-certif').onclick = () => {
+      if (!currentUser) return;
+
+      document.getElementById('cert-user-photo').src = currentUser.avatar;
+      document.getElementById('cert-user-fullname').textContent = currentUser.fullname;
+      document.getElementById('cert-user-details').textContent = `Classe de ${currentUser.classe} • ${currentUser.etablissement}`;
+
+      const t1 = currentUser.notes?.t1;
+      const t2 = currentUser.notes?.t2;
+      const t3 = currentUser.notes?.t3;
+      let count = 0; let sum = 0;
+      if (t1 !== null && t1 !== undefined) { sum += parseFloat(t1); count++; }
+      if (t2 !== null && t2 !== undefined) { sum += parseFloat(t2); count++; }
+      if (t3 !== null && t3 !== undefined) { sum += parseFloat(t3); count++; }
+
+      const annualMoy = count > 0 ? (sum / count) : 0;
+      document.getElementById('cert-moyenne-val').textContent = `${annualMoy.toFixed(2)} / 20`;
+
+      let mention = "TABLEAU D'HONNEUR";
+      if (annualMoy >= 16) mention = "EXCELLENCE SCOLAIRE";
+      else if (annualMoy >= 14) mention = "TRÈS BIEN";
+      else if (annualMoy >= 12) mention = "TABLEAU D'HONNEUR";
+      else mention = "ENCOURAGEMENTS";
+      document.getElementById('cert-mention-val').textContent = mention;
+
+      showPage('view-certif');
+    };
+
+    document.getElementById('btn-print-cert-action').onclick = () => {
+      window.print();
+    };
+
+    // CLASSEMENT DES ÉLÈVES
+    document.getElementById('btn-open-ranks').onclick = async () => {
+      const listContainer = document.getElementById('ranks-list-container');
+      listContainer.innerHTML = "<p style='text-align:center; font-size:12px; color:var(--text-gray);'>Chargement du classement...</p>";
+
+      const snapshot = await get(child(ref(database), 'eleves'));
+      if (snapshot.exists()) {
+        const usersObj = snapshot.val();
+        const usersList = Object.values(usersObj);
+
+        usersList.forEach(u => {
+          let count = 0; let sum = 0;
+          if (u.notes?.t1 !== null && u.notes?.t1 !== undefined) { sum += parseFloat(u.notes.t1); count++; }
+          if (u.notes?.t2 !== null && u.notes?.t2 !== undefined) { sum += parseFloat(u.notes.t2); count++; }
+          if (u.notes?.t3 !== null && u.notes?.t3 !== undefined) { sum += parseFloat(u.notes.t3); count++; }
+          u.annualMoy = count > 0 ? (sum / count) : 0;
+        });
+
+        usersList.sort((a, b) => b.annualMoy - a.annualMoy);
+
+        let html = "";
+        usersList.forEach((u, index) => {
+          let badgeColor = "#9CA3AF";
+          if (index === 0) badgeColor = "#FFD700";
+          if (index === 1) badgeColor = "#C0C0C0";
+          if (index === 2) badgeColor = "#CD7F32";
+
           html += `
-            <div class="admin-eleve-card">
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <img src="${u.photo || 'https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--orange-ztv);" />
-                  <div>
-                    <div style="font-size:13px; font-weight:800; color:#FFF;">${u.fullname || u.nom + ' ' + u.prenom}</div>
-                    <div style="font-size:10px; color:var(--text-gray);">${u.classe || 'Classe N/A'} • ${u.etablissement || 'Établissement N/A'}</div>
-                  </div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:16px; padding:14px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="font-size:16px; font-weight:900; color:${badgeColor}; width:24px; text-align:center;">#${index + 1}</div>
+                <img src="${u.avatar}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1.5px solid var(--orange-ztv);" />
+                <div>
+                  <div style="font-size:13px; font-weight:800; color:#FFF;">${u.fullname}</div>
+                  <div style="font-size:10px; color:var(--text-gray); font-weight:600;">${u.classe} • ${u.etablissement}</div>
                 </div>
-                <button class="btn-suppr-eleve" data-uid="${u.uid}" style="background:#EF4444; color:#FFF; border:none; border-radius:8px; padding:6px 10px; font-size:10px; font-weight:800; cursor:pointer;">Supprimer</button>
               </div>
-              <div style="font-size:10.5px; color:#94A3B8; display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-                <div>📍 Ville: <strong>${u.ville || '--'}</strong></div>
-                <div>📱 WhatsApp: <strong>${u.whatsapp || '--'}</strong></div>
-                <div>📅 Créé le: <strong>${u.dateCreation || '--'}</strong></div>
-                <div>🧮 Calculs: <strong>${u.calculsEffectues || 0}</strong></div>
+              <div style="text-align:right;">
+                <div style="font-size:14px; font-weight:900; color:var(--green-ztv);">${u.annualMoy.toFixed(2)} / 20</div>
+                <div style="font-size:9px; color:var(--text-gray); font-weight:700; text-transform:uppercase;">Annuel</div>
               </div>
             </div>
           `;
         });
+        listContainer.innerHTML = html;
+      } else {
+        listContainer.innerHTML = "<p style='text-align:center; font-size:12px; color:var(--text-gray);'>Aucun élève inscrit.</p>";
       }
 
-      container.innerHTML = html;
+      showPage('view-ranks');
+    };
 
-      document.querySelectorAll('.btn-suppr-eleve').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          const uid = e.target.getAttribute('data-uid');
-          if (confirm("Voulez-vous vraiment supprimer cet élève de la base de données ?")) {
-            try {
-              await remove(ref(database, 'eleves/' + uid));
-              showToast("Élève supprimé");
-            } catch (err) {
-              alert("Erreur lors de la suppression : " + err.message);
-            }
-          }
+    // MODALE ORIENTATION 3ÈME
+    const bannerOrientClick = document.getElementById('banner-orientation-3eme');
+    const modalOrient = document.getElementById('modal-orientation');
+    const btnCloseOrient = document.getElementById('btn-close-orient');
+
+    if (bannerOrientClick && modalOrient) {
+      bannerOrientClick.onclick = () => {
+        modalOrient.classList.add('active');
+        const titleEl = document.getElementById('orient-filiere-title');
+        const descEl = document.getElementById('orient-filiere-desc');
+
+        const t1 = currentUser?.notes?.t1 || 0;
+        const t2 = currentUser?.notes?.t2 || 0;
+        const t3 = currentUser?.notes?.t3 || 0;
+        let count = 0; let sum = 0;
+        if (t1) { sum += parseFloat(t1); count++; }
+        if (t2) { sum += parseFloat(t2); count++; }
+        if (t3) { sum += parseFloat(t3); count++; }
+        const avg = count > 0 ? sum / count : 0;
+
+        if (avg >= 12) {
+          titleEl.textContent = "SECONDE C (Scientifique)";
+          titleEl.style.color = "#09A63D";
+          descEl.textContent = "Félicitations ! Vos très bons résultats scientifiques vous permettent d'accéder sereinement à la Seconde C.";
+        } else if (avg >= 10) {
+          titleEl.textContent = "SECONDE A (Littéraire)";
+          titleEl.style.color = "#FF8C00";
+          descEl.textContent = "Vos résultats indiquent un profil littéraire adapté pour une réussite brillante en Seconde A.";
+        } else {
+          titleEl.textContent = "RENFORCEMENT REQUIS";
+          titleEl.style.color = "#EF4444";
+          descEl.textContent = "Continuez d'étudier avec ZTV Moyenne pour faire monter votre moyenne générale au-dessus de 10/20.";
+        }
+      };
+      btnCloseOrient.onclick = () => modalOrient.classList.remove('active');
+    }
+
+    // ACCÈS CRÉATEUR / ADMINISTRATION
+    const btnOpenCreator = document.getElementById('btn-open-creator');
+    const modalCreatorPass = document.getElementById('modal-creator-pass');
+    const btnCloseCreator = document.getElementById('btn-close-creator-modal');
+    const btnSubmitCreator = document.getElementById('btn-submit-creator-code');
+
+    if (btnOpenCreator) {
+      btnOpenCreator.onclick = () => modalCreatorPass.classList.add('active');
+    }
+    if (btnCloseCreator) {
+      btnCloseCreator.onclick = () => modalCreatorPass.classList.remove('active');
+    }
+
+    if (btnSubmitCreator) {
+      btnSubmitCreator.onclick = async () => {
+        const code = document.getElementById('creator-code-input').value.trim();
+        if (code === "ZTV2026" || code === "2026") {
+          modalCreatorPass.classList.remove('active');
+          document.getElementById('creator-code-input').value = "";
+          showToast("Espace Administration déverrouillé");
+          await loadAdminData();
+          showPage('view-admin');
+        } else {
+          alert("Code secret incorrect.");
+        }
+      };
+    }
+
+    // JS ADMINISTRATION
+    async function loadAdminData() {
+      const snapshot = await get(child(ref(database), 'eleves'));
+      if (snapshot.exists()) {
+        registeredUsers = Object.values(snapshot.val());
+        document.getElementById('admin-total-users').textContent = registeredUsers.length;
+
+        let totalCalcs = 0;
+        registeredUsers.forEach(u => {
+          if (u.notes?.t1) totalCalcs++;
+          if (u.notes?.t2) totalCalcs++;
+          if (u.notes?.t3) totalCalcs++;
         });
+        document.getElementById('admin-total-calculs').textContent = totalCalcs;
+
+        renderAdminUsers();
+      }
+    }
+
+    function renderAdminUsers() {
+      const area = document.getElementById('admin-content-area');
+      if (!area) return;
+
+      let html = `<h3 style="font-size:14px; font-weight:800; color:var(--orange-ztv); margin-bottom:12px;">Liste des Élèves (${registeredUsers.length})</h3>`;
+      registeredUsers.forEach(u => {
+        html += `
+          <div class="admin-eleve-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px; color:#FFF;">${u.fullname}</strong>
+              <span style="font-size:10px; background:var(--bg-input); padding:4px 8px; border-radius:10px; color:var(--orange-ztv); font-weight:800;">${u.classe}</span>
+            </div>
+            <p style="font-size:11px; color:var(--text-gray); margin-top:4px;">Établissement: ${u.etablissement} (${u.ville})</p>
+            <p style="font-size:11px; color:var(--text-gray);">WhatsApp: ${u.phone} | Pass: ${u.pass}</p>
+            <div style="margin-top:8px; display:flex; gap:10px; font-size:11px; color:var(--green-ztv); font-weight:700;">
+              <span>T1: ${u.notes?.t1 ? parseFloat(u.notes.t1).toFixed(2) : '--'}</span>
+              <span>T2: ${u.notes?.t2 ? parseFloat(u.notes.t2).toFixed(2) : '--'}</span>
+              <span>T3: ${u.notes?.t3 ? parseFloat(u.notes.t3).toFixed(2) : '--'}</span>
+            </div>
+            <button class="btn-main-green btn-delete-user" data-uid="${u.uid}" data-name="${u.fullname}" style="background:#EF4444; box-shadow:none; padding:6px 12px; font-size:11px; margin-top:8px; width:auto;">🗑️ Supprimer</button>
+          </div>
+        `;
+      });
+      area.innerHTML = html;
+
+      document.querySelectorAll('.btn-delete-user').forEach(btn => {
+        btn.onclick = async (e) => {
+          const uid = e.target.getAttribute('data-uid');
+          const name = e.target.getAttribute('data-name');
+          if (confirm(`Voulez-vous supprimer l'élève ${name} de Realtime Database ?`)) {
+            await remove(ref(database, 'eleves/' + uid));
+            showToast("Supprimé");
+            await loadAdminData();
+          }
+        };
       });
     }
 
-    function afficherVueAdminCalculs() {
-      const container = document.getElementById('admin-content-area');
-      if (!container) return;
+    function renderAdminCalculs() {
+      const area = document.getElementById('admin-content-area');
+      if (!area) return;
 
-      let html = `<h3 style="font-size:14px; font-weight:800; color:#FFF; margin-bottom:12px;">🧮 Détail des Calculs Effectués</h3>`;
-
+      let html = `<h3 style="font-size:14px; font-weight:800; color:var(--orange-ztv); margin-bottom:12px;">🧮 Activité des Calculs</h3>`;
       registeredUsers.forEach(u => {
-        const t1 = u.trimestresData && u.trimestresData[1] ? u.trimestresData[1].moyenne : null;
-        const t2 = u.trimestresData && u.trimestresData[2] ? u.trimestresData[2].moyenne : null;
-        const t3 = u.trimestresData && u.trimestresData[3] ? u.trimestresData[3].moyenne : null;
-        const orient = u.moyenneOrientation || null;
-
         html += `
           <div class="admin-eleve-card">
-            <div style="font-size:13px; font-weight:800; color:var(--orange-ztv);">${u.fullname} (${u.classe || 'N/A'})</div>
-            <div style="font-size:11px; color:#E2E8F0; margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-              <div>T1: <strong>${t1 !== null ? t1.toFixed(2) + '/20' : '--'}</strong></div>
-              <div>T2: <strong>${t2 !== null ? t2.toFixed(2) + '/20' : '--'}</strong></div>
-              <div>T3: <strong>${t3 !== null ? t3.toFixed(2) + '/20' : '--'}</strong></div>
-              <div>Orientation: <strong>${orient ? orient + '/20' : '--'}</strong></div>
+            <strong style="font-size:13px; color:#FFF;">${u.fullname}</strong>
+            <p style="font-size:11px; color:var(--text-gray); margin-top:2px;">${u.classe} • ${u.etablissement}</p>
+            <div style="margin-top:6px; font-size:11px; color:#FFF;">
+              <div>1er Trimestre : <strong>${u.notes?.t1 ? parseFloat(u.notes.t1).toFixed(2) + ' / 20' : 'Non calculé'}</strong></div>
+              <div>2ème Trimestre : <strong>${u.notes?.t2 ? parseFloat(u.notes.t2).toFixed(2) + ' / 20' : 'Non calculé'}</strong></div>
+              <div>3ème Trimestre : <strong>${u.notes?.t3 ? parseFloat(u.notes.t3).toFixed(2) + ' / 20' : 'Non calculé'}</strong></div>
             </div>
           </div>
         `;
       });
-
-      container.innerHTML = html;
+      area.innerHTML = html;
     }
 
-    function afficherVueAdminSecurity() {
-      const container = document.getElementById('admin-content-area');
-      if (!container) return;
+    document.getElementById('btn-admin-view-users').onclick = () => renderAdminUsers();
+    document.getElementById('btn-admin-view-calculs').onclick = () => renderAdminCalculs();
+    document.getElementById('btn-admin-logout').onclick = () => showPage('view-auth');
 
-      let html = `
-        <h3 style="font-size:14px; font-weight:800; color:#FFF; margin-bottom:12px;">🔐 Comptes Réseau & Sécurité</h3>
-        <div class="admin-eleve-card" style="border-color:var(--orange-ztv);">
-          <div style="font-size:12px; font-weight:800; color:var(--orange-ztv);">Compte Administrateur Principal</div>
-          <div style="font-size:11px; color:#FFF; margin-top:6px;">Utilisateur : <strong>Zakariatv</strong></div>
-          <div style="font-size:11px; color:#FFF; margin-top:2px;">Mot de passe : <strong>Zakaria0799</strong></div>
-        </div>
-      `;
-
-      container.innerHTML = html;
-    }
-
-    // LISTENERS D'ÉVÉNEMENTS
-    document.addEventListener('DOMContentLoaded', () => {
-      // Onglets Auth
-      document.getElementById('tab-login-btn').addEventListener('click', () => switchAuthTab('login'));
-      document.getElementById('tab-register-btn').addEventListener('click', () => switchAuthTab('register'));
-
-      // Inscription & Connexion
-      document.getElementById('btn-register-action').addEventListener('click', actionRegister);
-      document.getElementById('btn-login-action').addEventListener('click', actionLogin);
-      document.getElementById('btn-logout').addEventListener('click', actionLogout);
-
-      // Photo upload
-      document.getElementById('reg-photo-file').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = ev => {
-            if (currentUser) currentUser.photo = ev.target.result;
-            document.getElementById('photo-preview-msg').innerText = "✓ Photo sélectionnée";
-          };
-          reader.readAsDataURL(file);
-        }
-      });
-      document.getElementById('btn-change-photo-prof').addEventListener('click', changerPhotoProfil);
-
-      // Navigation Trimestres
-      document.getElementById('btn-trim-1').addEventListener('click', () => openTrimPage(1));
-      document.getElementById('btn-trim-2').addEventListener('click', () => openTrimPage(2));
-      document.getElementById('btn-trim-3').addEventListener('click', () => openTrimPage(3));
-
-      // Saisie Bulletin Recalcul automatique
-      document.getElementById('bulletin').addEventListener('input', recalculerBulletin);
-      document.getElementById('btn-save-trim').addEventListener('click', enregistrerTrimestre);
-      document.getElementById('btn-direct-average').addEventListener('click', ouvrirModaleSaisieDirecte);
-
-      // Nav Profil & Certificat
-      document.getElementById('btn-nav-profile').addEventListener('click', () => switchPage('view-profile'));
-      document.getElementById('btn-nav-certif').addEventListener('click', () => switchPage('view-certif'));
-      document.getElementById('btn-open-orientation').addEventListener('click', () => switchPage('view-orientation'));
-      document.getElementById('btn-open-objectif').addEventListener('click', ouvrirModaleObjectif);
-
-      // Orientation
-      document.querySelectorAll('.inp-bepc').forEach(inp => {
-        inp.addEventListener('input', calculerOrientation);
-      });
-      document.getElementById('btn-auto-fill-orientation').addEventListener('click', autoRemplirOrientationT3);
-
-      // Boutons Retour
-      document.querySelectorAll('.btn-back-dash').forEach(btn => {
-        btn.addEventListener('click', () => switchPage('view-dashboard'));
-      });
-
-      // Modale Creator
-      document.getElementById('btn-open-creator').addEventListener('click', () => {
-        document.getElementById('modal-creator').classList.add('active');
-      });
-      document.getElementById('btn-close-modal-creator').addEventListener('click', () => {
-        document.getElementById('modal-creator').classList.remove('active');
-      });
-
-      // Modale Générique Close
-      document.getElementById('btn-close-modal').addEventListener('click', () => {
-        document.getElementById('modal-container').classList.remove('active');
-      });
-
-      // Administration
-      document.getElementById('btn-admin-login').addEventListener('click', connexionAdmin);
-      document.getElementById('btn-admin-logout').addEventListener('click', () => switchPage('view-admin-login'));
-      document.getElementById('btn-admin-view-comptes').addEventListener('click', afficherVueAdminComptes);
-      document.getElementById('btn-admin-view-calculs').addEventListener('click', afficherVueAdminCalculs);
-      document.getElementById('btn-admin-view-participants').addEventListener('click', afficherVueAdminComptes);
-      document.getElementById('btn-admin-view-security').addEventListener('click', afficherVueAdminSecurity);
-
-      document.getElementById('btn-open-eleve-link').addEventListener('click', () => {
-        const link = window.location.href;
-        navigator.clipboard.writeText(link).then(() => {
-          showToast("Lien copié dans le presse-papier");
-        }).catch(() => {
-          alert("Lien : " + link);
-        });
-      });
-
-      // Gestion de l'état Auth Firebase au démarrage
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          const snapshot = await get(ref(database, 'eleves/' + user.uid));
-          if (snapshot.exists()) {
-            currentUser = snapshot.val();
-            currentUser.uid = user.uid;
-            trimestresData = currentUser.trimestresData || trimestresData;
-            updateProfileDisplay();
-            updateAppPhotos();
-            checkClasse3emeUI();
-            actualiserMoyennesGlobales();
-            switchPage('view-dashboard');
-          }
-        }
-      });
-    });
   </script>
 </body>
 </html>

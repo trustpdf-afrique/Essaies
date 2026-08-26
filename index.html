@@ -1930,7 +1930,7 @@
         }
         const noteInput = tr.querySelector('.inp-note');
         const coefInput = tr.querySelector('.inp-coef');
-        if (subs[subject] !== undefined) {
+        if (subs[subject]) {
           noteInput.value = subs[subject].note !== null && subs[subject].note !== undefined ? subs[subject].note : "";
           if (subs[subject].coef) coefInput.value = subs[subject].coef;
         } else {
@@ -1938,223 +1938,299 @@
         }
       });
 
-      calculerBulletin();
+      recalculerBulletinLive();
       switchPage('view-trim-entry');
     }
 
-    function saisirMoyenneDirecte() {
-      const tLabel = activeTrimestre + (activeTrimestre === 1 ? "er" : "e") + " trimestre";
-      const val = prompt("Saisissez directement votre moyenne générale du " + tLabel + " (ex: 13.75) :");
-      if (val === null) return;
-      const num = parseFloat(val.replace(',', '.'));
-      if (isNaN(num) || num < 0 || num > 20) {
-        alert("Veuillez saisir une moyenne valide comprise entre 0 et 20.");
-        return;
+    function recalculerBulletinLive() {
+      let grandTotalPoints = 0;
+      let grandTotalCoefs = 0;
+
+      // 1. CALCUL DU BLOC FRANÇAIS DÉTAILLÉ
+      let frSumPoints = 0;
+      let frSumCoefs = 0;
+      document.querySelectorAll('.sub-discipline-row[data-sub-parent="Français"]').forEach(tr => {
+        const coef = parseFloat(tr.querySelector('.inp-sub-coef').value) || 0;
+        const noteVal = tr.querySelector('.inp-sub-note').value;
+        const note = parseFloat(noteVal);
+        const cellTot = tr.querySelector('.sub-tot-cell');
+
+        if (!isNaN(note) && noteVal !== "") {
+          const tot = note * coef;
+          cellTot.innerText = tot.toFixed(2);
+          frSumPoints += tot;
+          frSumCoefs += coef;
+        } else {
+          cellTot.innerText = "-";
+        }
+      });
+
+      const frCoefGlobalInp = document.getElementById('coef-français');
+      const frCoefGlobal = parseFloat(frCoefGlobalInp.value) || 0;
+      const calcNoteFrEl = document.getElementById('calc-note-français');
+      const calcTotFrEl = document.getElementById('calc-tot-français');
+
+      if (frSumCoefs > 0) {
+        const frMoyennePonderee = frSumPoints / frSumCoefs;
+        calcNoteFrEl.innerText = frMoyennePonderee.toFixed(2) + " /20";
+        const frTotalFinalPoints = frMoyennePonderee * frCoefGlobal;
+        calcTotFrEl.innerText = frTotalFinalPoints.toFixed(2);
+        grandTotalPoints += frTotalFinalPoints;
+        grandTotalCoefs += frCoefGlobal;
+      } else {
+        calcNoteFrEl.innerText = "-";
+        calcTotFrEl.innerText = "-";
       }
 
-      if (!trimestresData[activeTrimestre]) {
-        trimestresData[activeTrimestre] = { points: 0, coefs: 0, moyenne: null, subjects: {}, subSubjects: {} };
-      }
-      trimestresData[activeTrimestre].moyenne = Math.round(num * 100) / 100;
-      trimestresData[activeTrimestre].isDirect = true;
-
-      if (currentUser) {
-        currentUser.trimestresData = trimestresData;
-        syncUserToFirebase(currentUser);
-      }
-
-      actualiserMoyennesGlobales();
-      showToast("Moyenne du " + activeTrimestre + (activeTrimestre === 1 ? "er" : "e") + " trimestre enregistrée !");
-      switchPage('view-dashboard');
-    }
-
-    function calculerBulletin() {
-      // 1. CALCUL FRANÇAIS AVEC COEFFICIENTS ENTIÈREMENT DYNAMIQUES
-      let frCompRow = document.querySelector('.sub-discipline-row[data-sub-key="comp_fr"]');
-      let frOralRow = document.querySelector('.sub-discipline-row[data-sub-key="expr_orale"]');
-      let frOrthRow = document.querySelector('.sub-discipline-row[data-sub-key="orth_gram"]');
-
-      let frCompNote = parseFloat(frCompRow.querySelector('.inp-sub-note').value);
-      let frOralNote = parseFloat(frOralRow.querySelector('.inp-sub-note').value);
-      let frOrthNote = parseFloat(frOrthRow.querySelector('.inp-sub-note').value);
-
-      let frCompCoef = parseFloat(frCompRow.querySelector('.inp-sub-coef').value) || 0;
-      let frOralCoef = parseFloat(frOralRow.querySelector('.inp-sub-coef').value) || 0;
-      let frOrthCoef = parseFloat(frOrthRow.querySelector('.inp-sub-coef').value) || 0;
-
-      let frCompTot = !isNaN(frCompNote) ? frCompNote * frCompCoef : null;
-      let frOralTot = !isNaN(frOralNote) ? frOralNote * frOralCoef : null;
-      let frOrthTot = !isNaN(frOrthNote) ? frOrthNote * frOrthCoef : null;
-
-      frCompRow.querySelector('.sub-tot-cell').innerText = frCompTot !== null ? frCompTot.toFixed(2) : '-';
-      frOralRow.querySelector('.sub-tot-cell').innerText = frOralTot !== null ? frOralTot.toFixed(2) : '-';
-      frOrthRow.querySelector('.sub-tot-cell').innerText = frOrthTot !== null ? frOrthTot.toFixed(2) : '-';
-
-      let frSubPoints = 0, frSubCoefs = 0;
-      if (frCompTot !== null) { frSubPoints += frCompTot; frSubCoefs += frCompCoef; }
-      if (frOralTot !== null) { frSubPoints += frOralTot; frSubCoefs += frOralCoef; }
-      if (frOrthTot !== null) { frSubPoints += frOrthTot; frOrthCoefs += frOrthCoef; }
-
-      let frMoyenneNote = frSubCoefs > 0 ? (frSubPoints / frSubCoefs) : null;
-      document.getElementById('calc-note-français').innerText = frMoyenneNote !== null ? frMoyenneNote.toFixed(2) : '-';
-
-      let frGlobalCoef = parseFloat(document.getElementById('coef-français').value) || 0;
-      let frGlobalTot = frMoyenneNote !== null ? (frMoyenneNote * frGlobalCoef) : null;
-      document.getElementById('calc-tot-français').innerText = frGlobalTot !== null ? frGlobalTot.toFixed(2) : '-';
-
-      // 2. CALCUL AUTRES MATIÈRES
-      let totalPoints = 0, totalCoefs = 0;
-      if (frGlobalTot !== null) { totalPoints += frGlobalTot; totalCoefs += frGlobalCoef; }
-
+      // 2. CALCUL DES AUTRES MATIÈRES
       const rows = document.querySelectorAll('#bulletin tbody tr[data-subject]');
       rows.forEach(tr => {
         const subject = tr.getAttribute('data-subject');
         if (subject === "Français") return;
 
-        const coefInp = tr.querySelector('.inp-coef');
-        const noteInp = tr.querySelector('.inp-note');
-        const totTd = tr.querySelector('.tot-cell');
+        const coef = parseFloat(tr.querySelector('.inp-coef').value) || 0;
+        const noteVal = tr.querySelector('.inp-note').value;
+        const note = parseFloat(noteVal);
+        const cellTot = tr.querySelector('.tot-cell');
 
-        const coef = parseFloat(coefInp.value) || 0;
-        const note = parseFloat(noteInp.value);
-
-        if (!isNaN(note) && coef > 0) {
+        if (!isNaN(note) && noteVal !== "") {
           const tot = note * coef;
-          totTd.innerText = tot.toFixed(2);
-          totalPoints += tot;
-          totalCoefs += coef;
+          cellTot.innerText = tot.toFixed(2);
+          grandTotalPoints += tot;
+          grandTotalCoefs += coef;
         } else {
-          totTd.innerText = '-';
+          cellTot.innerText = "-";
         }
       });
 
-      document.getElementById('total-coefs').innerText = totalCoefs;
-      document.getElementById('total-points').innerText = totalPoints.toFixed(2);
+      document.getElementById('total-coefs').innerText = grandTotalCoefs.toString();
+      document.getElementById('total-points').innerText = grandTotalPoints.toFixed(2);
     }
 
-    function enregistrerBulletin() {
-      let currentTrim = {
-        points: parseFloat(document.getElementById('total-points').innerText) || 0,
-        coefs: parseFloat(document.getElementById('total-coefs').innerText) || 0,
-        moyenne: null,
-        subjects: {},
-        subSubjects: { 'Français': {} }
-      };
+    // SAUVEGARDE DU TRIMESTRE
+    async function saveCurrentTrimestre() {
+      const subs = {};
+      const subSubs = {};
+      let grandTotalPoints = 0;
+      let grandTotalCoefs = 0;
 
-      if (currentTrim.coefs > 0) {
-        currentTrim.moyenne = Math.round((currentTrim.points / currentTrim.coefs) * 100) / 100;
-      }
-      currentTrim.isDirect = false;
-
-      // Sauvegarder sous-discipline Français
+      // Français sous-matières
+      subSubs['Français'] = {};
+      let frSumPoints = 0;
+      let frSumCoefs = 0;
       document.querySelectorAll('.sub-discipline-row[data-sub-parent="Français"]').forEach(tr => {
         const key = tr.getAttribute('data-sub-key');
+        const coef = parseFloat(tr.querySelector('.inp-sub-coef').value) || 0;
         const noteVal = tr.querySelector('.inp-sub-note').value;
-        const coefVal = tr.querySelector('.inp-sub-coef').value;
-        currentTrim.subSubjects['Français'][key] = {
-          note: noteVal !== "" ? parseFloat(noteVal) : null,
-          coef: parseFloat(coefVal) || 0
-        };
+        const note = noteVal !== "" ? parseFloat(noteVal) : null;
+        subSubs['Français'][key] = { coef, note };
+        if (note !== null && !isNaN(note)) {
+          frSumPoints += note * coef;
+          frSumCoefs += coef;
+        }
       });
 
-      // Sauvegarder les matières principales & Coefs
+      const frCoefGlobal = parseFloat(document.getElementById('coef-français').value) || 0;
+      if (frSumCoefs > 0) {
+        const frMoyenne = frSumPoints / frSumCoefs;
+        subs['Français'] = { coef: frCoefGlobal, note: frMoyenne };
+        grandTotalPoints += frMoyenne * frCoefGlobal;
+        grandTotalCoefs += frCoefGlobal;
+      } else {
+        subs['Français'] = { coef: frCoefGlobal, note: null };
+      }
+
+      // Autres matières
       const rows = document.querySelectorAll('#bulletin tbody tr[data-subject]');
       rows.forEach(tr => {
         const subject = tr.getAttribute('data-subject');
-        if (subject === "Français") {
-          const frNoteText = document.getElementById('calc-note-français').innerText;
-          currentTrim.subjects["Français"] = {
-            note: frNoteText !== "-" ? parseFloat(frNoteText) : null,
-            coef: parseFloat(document.getElementById('coef-français').value) || 0
-          };
-          return;
+        if (subject === "Français") return;
+        const coef = parseFloat(tr.querySelector('.inp-coef').value) || 0;
+        const noteVal = tr.querySelector('.inp-note').value;
+        const note = noteVal !== "" ? parseFloat(noteVal) : null;
+        subs[subject] = { coef, note };
+        if (note !== null && !isNaN(note)) {
+          grandTotalPoints += note * coef;
+          grandTotalCoefs += coef;
         }
-        const noteInp = tr.querySelector('.inp-note');
-        const coefInp = tr.querySelector('.inp-coef');
-        currentTrim.subjects[subject] = {
-          note: noteInp.value !== "" ? parseFloat(noteInp.value) : null,
-          coef: parseFloat(coefInp.value) || 0
-        };
       });
 
-      trimestresData[activeTrimestre] = currentTrim;
+      const finalMoyenne = grandTotalCoefs > 0 ? (grandTotalPoints / grandTotalCoefs) : null;
+
+      trimestresData[activeTrimestre] = {
+        points: grandTotalPoints,
+        coefs: grandTotalCoefs,
+        moyenne: finalMoyenne,
+        subjects: subs,
+        subSubjects: subSubs
+      };
 
       if (currentUser) {
         currentUser.trimestresData = trimestresData;
-        syncUserToFirebase(currentUser);
+        await syncUserToFirebase(currentUser);
       }
 
       actualiserMoyennesGlobales();
-      showToast("Bulletin enregistré");
       switchPage('view-dashboard');
+      showToast("Trimestre " + activeTrimestre + " enregistré !");
+    }
+
+    // NOUVELLE FONCTION : SAISIE DIRECTE DE LA MOYENNE DU TRIMESTRE
+    async function promptDirectAverage() {
+      const currentVal = (trimestresData[activeTrimestre] && trimestresData[activeTrimestre].moyenne !== null)
+        ? trimestresData[activeTrimestre].moyenne
+        : "";
+      
+      const userInput = prompt(
+        "Saisissez directement votre moyenne générale du " + activeTrimestre + (activeTrimestre === 1 ? "er" : "e") + " trimestre (sur 20) :",
+        currentVal !== "" ? Number(currentVal).toFixed(2) : ""
+      );
+
+      if (userInput === null) return; // Annulation par l'utilisateur
+
+      const cleanInput = userInput.replace(',', '.').trim();
+      const numVal = parseFloat(cleanInput);
+
+      if (cleanInput === "" || isNaN(numVal) || numVal < 0 || numVal > 20) {
+        alert("Veuillez saisir une moyenne valide comprise entre 0 et 20.");
+        return;
+      }
+
+      // Enregistrer directement la moyenne saisie sans réinitialiser l'historique de la grille
+      const currentTrimObj = trimestresData[activeTrimestre] || { points: 0, coefs: 0, subjects: {}, subSubjects: {} };
+      trimestresData[activeTrimestre] = {
+        ...currentTrimObj,
+        moyenne: numVal
+      };
+
+      if (currentUser) {
+        currentUser.trimestresData = trimestresData;
+        await syncUserToFirebase(currentUser);
+      }
+
+      actualiserMoyennesGlobales();
+      switchPage('view-dashboard');
+      showToast("Moyenne du T" + activeTrimestre + " enregistrée : " + numVal.toFixed(2) + "/20");
     }
 
     function actualiserMoyennesGlobales() {
-      const valT1 = trimestresData[1] && trimestresData[1].moyenne !== null ? trimestresData[1].moyenne : null;
-      const valT2 = trimestresData[2] && trimestresData[2].moyenne !== null ? trimestresData[2].moyenne : null;
-      const valT3 = trimestresData[3] && trimestresData[3].moyenne !== null ? trimestresData[3].moyenne : null;
+      const t1 = trimestresData[1].moyenne;
+      const t2 = trimestresData[2].moyenne;
+      const t3 = trimestresData[3].moyenne;
 
-      document.getElementById('val-t1').innerText = valT1 !== null ? valT1.toFixed(2) + " /20" : "-- /20";
-      document.getElementById('val-t2').innerText = valT2 !== null ? valT2.toFixed(2) + " /20" : "-- /20";
-      document.getElementById('val-t3').innerText = valT3 !== null ? valT3.toFixed(2) + " /20" : "-- /20";
+      document.getElementById('val-t1').innerText = t1 !== null ? t1.toFixed(2) + " /20" : "-- /20";
+      document.getElementById('val-t2').innerText = t2 !== null ? t2.toFixed(2) + " /20" : "-- /20";
+      document.getElementById('val-t3').innerText = t3 !== null ? t3.toFixed(2) + " /20" : "-- /20";
 
-      if (document.getElementById('prof-t1-val')) document.getElementById('prof-t1-val').innerText = valT1 !== null ? valT1.toFixed(2) + " /20" : "-- /20";
-      if (document.getElementById('prof-t2-val')) document.getElementById('prof-t2-val').innerText = valT2 !== null ? valT2.toFixed(2) + " /20" : "-- /20";
-      if (document.getElementById('prof-t3-val')) document.getElementById('prof-t3-val').innerText = valT3 !== null ? valT3.toFixed(2) + " /20" : "-- /20";
+      if (document.getElementById('prof-t1-val')) document.getElementById('prof-t1-val').innerText = t1 !== null ? t1.toFixed(2) + " /20" : "-- /20";
+      if (document.getElementById('prof-t2-val')) document.getElementById('prof-t2-val').innerText = t2 !== null ? t2.toFixed(2) + " /20" : "-- /20";
+      if (document.getElementById('prof-t3-val')) document.getElementById('prof-t3-val').innerText = t3 !== null ? t3.toFixed(2) + " /20" : "-- /20";
 
-      // CALCUL MOYENNE ANNUELLE (COEFFICIENTS 1, 2, 2)
-      let totPts = 0, totCoef = 0, nbSaisis = 0;
-      if (valT1 !== null) { totPts += valT1 * 1; totCoef += 1; nbSaisis++; }
-      if (valT2 !== null) { totPts += valT2 * 2; totCoef += 2; nbSaisis++; }
-      if (valT3 !== null) { totPts += valT3 * 2; totCoef += 2; nbSaisis++; }
+      // MOYENNE ANNUELLE (COEFFICIENTS 1, 2, 2)
+      let sumNotes = 0;
+      let sumCoefs = 0;
+      let countTrim = 0;
 
-      let moyAnnuelle = totCoef > 0 ? (totPts / totCoef) : null;
+      if (t1 !== null) { sumNotes += t1 * 1; sumCoefs += 1; countTrim++; }
+      if (t2 !== null) { sumNotes += t2 * 2; sumCoefs += 2; countTrim++; }
+      if (t3 !== null) { sumNotes += t3 * 2; sumCoefs += 2; countTrim++; }
 
-      if (moyAnnuelle !== null) {
-        const roundedMoy = Math.round(moyAnnuelle * 100) / 100;
-        document.getElementById('val-annual').innerText = roundedMoy.toFixed(2) + " /20";
-        if (document.getElementById('prof-annuel-val')) document.getElementById('prof-annuel-val').innerText = roundedMoy.toFixed(2) + " /20";
+      const valAnnuelEl = document.getElementById('val-annual');
+      const valMentionEl = document.getElementById('val-mention');
+      const valDecisionEl = document.getElementById('val-decision');
+      const circlePct = document.getElementById('circle-pct');
+      const barFill = document.getElementById('bar-fill');
+      const progDesc = document.getElementById('prog-desc');
 
-        const mention = meGetMention(roundedMoy);
-        document.getElementById('val-mention').innerText = mention;
-        if (document.getElementById('prof-mention-val')) document.getElementById('prof-mention-val').innerText = mention;
+      const pctProgress = Math.round((countTrim / 3) * 100);
+      circlePct.innerText = pctProgress + " %";
+      barFill.style.width = pctProgress + "%";
 
-        document.getElementById('val-decision').innerText = roundedMoy >= 10 ? "Admis(e)" : "Refusé(e)";
-        document.getElementById('val-decision').style.color = roundedMoy >= 10 ? "#10B981" : "#EF4444";
-
-        document.getElementById('cert-annual-val').innerText = roundedMoy.toFixed(2) + " /20";
-        document.getElementById('cert-mention-lbl').innerText = mention;
-
-        if (roundedMoy >= 13) {
-          document.getElementById('cert-wrapper-content').style.display = "block";
-          document.getElementById('cert-not-eligible-msg').style.display = "none";
-          document.getElementById('btn-print-cert-el').style.display = "flex";
-        } else {
-          document.getElementById('cert-wrapper-content').style.display = "none";
-          document.getElementById('cert-not-eligible-msg').style.display = "block";
-          document.getElementById('btn-print-cert-el').style.display = "none";
-        }
+      if (countTrim === 0) {
+        progDesc.innerText = "Renseignez vos moyennes par trimestre";
+      } else if (countTrim < 3) {
+        progDesc.innerText = countTrim + " trimestre(s) renseigné(s) sur 3";
       } else {
-        document.getElementById('val-annual').innerText = "-- /20";
-        document.getElementById('val-mention').innerText = "--";
-        document.getElementById('val-decision').innerText = "--";
-        if (document.getElementById('prof-annuel-val')) document.getElementById('prof-annuel-val').innerText = "-- /20";
-        if (document.getElementById('prof-mention-val')) document.getElementById('prof-mention-val').innerText = "--";
-
-        document.getElementById('cert-wrapper-content').style.display = "none";
-        document.getElementById('cert-not-eligible-msg').style.display = "block";
-        document.getElementById('btn-print-cert-el').style.display = "none";
+        progDesc.innerText = "Toutes vos moyennes trimestrielles sont validées ! 🎉";
       }
 
-      // PROGRESSION BAR
-      const pct = Math.round((nbSaisis / 3) * 100);
-      document.getElementById('circle-pct').innerText = pct + " %";
-      document.getElementById('bar-fill').style.width = pct + "%";
-      document.getElementById('prog-desc').innerText = nbSaisis === 3 ? "Tous les trimestres remplis" : nbSaisis + "/3 trimestre(s) renseigné(s)";
+      if (sumCoefs > 0) {
+        const moyenneAnnuelle = sumNotes / sumCoefs;
+        valAnnuelEl.innerText = moyenneAnnuelle.toFixed(2) + " /20";
+        
+        const mention = meGetMention(moyenneAnnuelle);
+        valMentionEl.innerText = mention;
+        valDecisionEl.innerText = moyenneAnnuelle >= 10 ? "✅ Admis(e)" : "⚠️ Refusé(e)";
+
+        if (document.getElementById('prof-annuel-val')) document.getElementById('prof-annuel-val').innerText = moyenneAnnuelle.toFixed(2) + " /20";
+        if (document.getElementById('prof-mention-val')) document.getElementById('prof-mention-val').innerText = mention;
+
+        if (document.getElementById('cert-annual-val')) document.getElementById('cert-annual-val').innerText = moyenneAnnuelle.toFixed(2) + " /20";
+        if (document.getElementById('cert-mention-lbl')) document.getElementById('cert-mention-lbl').innerText = mention;
+
+        const certWrapper = document.getElementById('cert-wrapper-content');
+        const certMsg = document.getElementById('cert-not-eligible-msg');
+        const printBtn = document.getElementById('btn-print-cert-el');
+
+        if (moyenneAnnuelle >= 13) {
+          if (certWrapper) certWrapper.style.display = 'block';
+          if (certMsg) certMsg.style.display = 'none';
+          if (printBtn) printBtn.style.display = 'flex';
+        } else {
+          if (certWrapper) certWrapper.style.display = 'none';
+          if (certMsg) certMsg.style.display = 'block';
+          if (printBtn) printBtn.style.display = 'none';
+        }
+      } else {
+        valAnnuelEl.innerText = "-- /20";
+        valMentionEl.innerText = "--";
+        valDecisionEl.innerText = "--";
+        if (document.getElementById('prof-annuel-val')) document.getElementById('prof-annuel-val').innerText = "-- /20";
+        if (document.getElementById('prof-mention-val')) document.getElementById('prof-mention-val').innerText = "--";
+        
+        const certWrapper = document.getElementById('cert-wrapper-content');
+        const certMsg = document.getElementById('cert-not-eligible-msg');
+        const printBtn = document.getElementById('btn-print-cert-el');
+        if (certWrapper) certWrapper.style.display = 'none';
+        if (certMsg) certMsg.style.display = 'block';
+        if (printBtn) printBtn.style.display = 'none';
+      }
     }
 
-    // CALCUL DE MOYENNE D'ORIENTATION BEPC (3E)
-    function calculMoyenneOrientation() {
+    // FORMULE OFFICIELLE D'ORIENTATION CLASSE DE 3E (CÔTE D'IVOIRE)
+    function preparerPageOrientation() {
+      const t3Subjects = (trimestresData[3] && trimestresData[3].subjects) ? trimestresData[3].subjects : {};
+      
+      if (t3Subjects["Français"] && t3Subjects["Français"].note !== null && t3Subjects["Français"].note !== undefined) {
+        document.getElementById('orient-mc-fr').value = Number(t3Subjects["Français"].note).toFixed(2);
+      }
+      if (t3Subjects["Mathématiques"] && t3Subjects["Mathématiques"].note !== null && t3Subjects["Mathématiques"].note !== undefined) {
+        document.getElementById('orient-mc-ma').value = Number(t3Subjects["Mathématiques"].note).toFixed(2);
+      }
+      if (t3Subjects["Physique - Chimie"] && t3Subjects["Physique - Chimie"].note !== null && t3Subjects["Physique - Chimie"].note !== undefined) {
+        document.getElementById('orient-mc-pc').value = Number(t3Subjects["Physique - Chimie"].note).toFixed(2);
+      }
+      if (t3Subjects["Anglais"] && t3Subjects["Anglais"].note !== null && t3Subjects["Anglais"].note !== undefined) {
+        document.getElementById('orient-mc-an').value = Number(t3Subjects["Anglais"].note).toFixed(2);
+      }
+
+      if (currentUser && currentUser.notesBEPC) {
+        const b = currentUser.notesBEPC;
+        if (b.mcFr) document.getElementById('orient-mc-fr').value = b.mcFr;
+        if (b.bepcFr) document.getElementById('bepc-note-fr').value = b.bepcFr;
+        if (b.mcMa) document.getElementById('orient-mc-ma').value = b.mcMa;
+        if (b.bepcMa) document.getElementById('bepc-note-ma').value = b.bepcMa;
+        if (b.mcPc) document.getElementById('orient-mc-pc').value = b.mcPc;
+        if (b.bepcPc) document.getElementById('bepc-note-pc').value = b.bepcPc;
+        if (b.mcAn) document.getElementById('orient-mc-an').value = b.mcAn;
+        if (b.anEcrit) document.getElementById('bepc-an-ecrit').value = b.anEcrit;
+        if (b.anOral) document.getElementById('bepc-an-oral').value = b.anOral;
+      }
+
+      calculerMoyenneOrientation();
+    }
+
+    function calculerMoyenneOrientation() {
       const mcFr = parseFloat(document.getElementById('orient-mc-fr').value);
       const bepcFr = parseFloat(document.getElementById('bepc-note-fr').value);
       const mcMa = parseFloat(document.getElementById('orient-mc-ma').value);
@@ -2165,323 +2241,322 @@
       const bepcAnEcrit = parseFloat(document.getElementById('bepc-an-ecrit').value);
       const bepcAnOral = parseFloat(document.getElementById('bepc-an-oral').value);
 
-      let bepcAn = null;
+      let totalFr = null, totalMa = null, totalPc = null, totalAn = null;
+      let sumMoyennesPonderees = 0;
+      let totalCoefs = 0;
+
+      // Français (Coef 2)
+      if (!isNaN(mcFr) && !isNaN(bepcFr)) {
+        totalFr = (mcFr + bepcFr) / 2;
+        document.getElementById('rec-ma-fr').innerText = mcFr.toFixed(2);
+        document.getElementById('rec-bepc-fr').innerText = bepcFr.toFixed(2);
+        document.getElementById('rec-tot-fr').innerText = totalFr.toFixed(2);
+        sumMoyennesPonderees += totalFr * 2;
+        totalCoefs += 2;
+      } else {
+        document.getElementById('rec-ma-fr').innerText = !isNaN(mcFr) ? mcFr.toFixed(2) : "-";
+        document.getElementById('rec-bepc-fr').innerText = !isNaN(bepcFr) ? bepcFr.toFixed(2) : "-";
+        document.getElementById('rec-tot-fr').innerText = "-";
+      }
+
+      // Mathématiques (Coef 2)
+      if (!isNaN(mcMa) && !isNaN(bepcMa)) {
+        totalMa = (mcMa + bepcMa) / 2;
+        document.getElementById('rec-ma-ma').innerText = mcMa.toFixed(2);
+        document.getElementById('rec-bepc-ma').innerText = bepcMa.toFixed(2);
+        document.getElementById('rec-tot-ma').innerText = totalMa.toFixed(2);
+        sumMoyennesPonderees += totalMa * 2;
+        totalCoefs += 2;
+      } else {
+        document.getElementById('rec-ma-ma').innerText = !isNaN(mcMa) ? mcMa.toFixed(2) : "-";
+        document.getElementById('rec-bepc-ma').innerText = !isNaN(bepcMa) ? bepcMa.toFixed(2) : "-";
+        document.getElementById('rec-tot-ma').innerText = "-";
+      }
+
+      // Physique-Chimie (Coef 1)
+      if (!isNaN(mcPc) && !isNaN(bepcPc)) {
+        totalPc = (mcPc + bepcPc) / 2;
+        document.getElementById('rec-ma-pc').innerText = mcPc.toFixed(2);
+        document.getElementById('rec-bepc-pc').innerText = bepcPc.toFixed(2);
+        document.getElementById('rec-tot-pc').innerText = totalPc.toFixed(2);
+        sumMoyennesPonderees += totalPc * 1;
+        totalCoefs += 1;
+      } else {
+        document.getElementById('rec-ma-pc').innerText = !isNaN(mcPc) ? mcPc.toFixed(2) : "-";
+        document.getElementById('rec-bepc-pc').innerText = !isNaN(bepcPc) ? bepcPc.toFixed(2) : "-";
+        document.getElementById('rec-tot-pc').innerText = "-";
+      }
+
+      // Anglais (Coef 1)
+      let bepcAnMoy = null;
       if (!isNaN(bepcAnEcrit) && !isNaN(bepcAnOral)) {
-        bepcAn = (bepcAnEcrit + bepcAnOral) / 2;
-      } else if (!isNaN(bepcAnEcrit)) bepcAn = bepcAnEcrit;
-      else if (!isNaN(bepcAnOral)) bepcAn = bepcAnOral;
+        bepcAnMoy = (bepcAnEcrit + bepcAnOral) / 2;
+      } else if (!isNaN(bepcAnEcrit)) {
+        bepcAnMoy = bepcAnEcrit;
+      }
 
-      let totFr = (!isNaN(mcFr) && !isNaN(bepcFr)) ? (mcFr + bepcFr) : null;
-      let totMa = (!isNaN(mcMa) && !isNaN(bepcMa)) ? (mcMa + bepcMa) : null;
-      let totPc = (!isNaN(mcPc) && !isNaN(bepcPc)) ? (mcPc + bepcPc) : null;
-      let totAn = (!isNaN(mcAn) && bepcAn !== null) ? (mcAn + bepcAn) : null;
+      if (!isNaN(mcAn) && bepcAnMoy !== null) {
+        totalAn = (mcAn + bepcAnMoy) / 2;
+        document.getElementById('rec-ma-an').innerText = mcAn.toFixed(2);
+        document.getElementById('rec-bepc-an').innerText = bepcAnMoy.toFixed(2);
+        document.getElementById('rec-tot-an').innerText = totalAn.toFixed(2);
+        sumMoyennesPonderees += totalAn * 1;
+        totalCoefs += 1;
+      } else {
+        document.getElementById('rec-ma-an').innerText = !isNaN(mcAn) ? mcAn.toFixed(2) : "-";
+        document.getElementById('rec-bepc-an').innerText = bepcAnMoy !== null ? bepcAnMoy.toFixed(2) : "-";
+        document.getElementById('rec-tot-an').innerText = "-";
+      }
 
-      document.getElementById('rec-ma-fr').innerText = !isNaN(mcFr) ? mcFr.toFixed(2) : '-';
-      document.getElementById('rec-bepc-fr').innerText = !isNaN(bepcFr) ? bepcFr.toFixed(2) : '-';
-      document.getElementById('rec-tot-fr').innerText = totFr !== null ? totFr.toFixed(2) : '-';
+      const scoreVal = document.getElementById('orient-score-val');
+      const appLbl = document.getElementById('orient-appreciation-lbl');
 
-      document.getElementById('rec-ma-ma').innerText = !isNaN(mcMa) ? mcMa.toFixed(2) : '-';
-      document.getElementById('rec-bepc-ma').innerText = !isNaN(bepcMa) ? bepcMa.toFixed(2) : '-';
-      document.getElementById('rec-tot-ma').innerText = totMa !== null ? totMa.toFixed(2) : '-';
-
-      document.getElementById('rec-ma-pc').innerText = !isNaN(mcPc) ? mcPc.toFixed(2) : '-';
-      document.getElementById('rec-bepc-pc').innerText = !isNaN(bepcPc) ? bepcPc.toFixed(2) : '-';
-      document.getElementById('rec-tot-pc').innerText = totPc !== null ? totPc.toFixed(2) : '-';
-
-      document.getElementById('rec-ma-an').innerText = !isNaN(mcAn) ? mcAn.toFixed(2) : '-';
-      document.getElementById('rec-bepc-an').innerText = bepcAn !== null ? bepcAn.toFixed(2) : '-';
-      document.getElementById('rec-tot-an').innerText = totAn !== null ? totAn.toFixed(2) : '-';
-
-      let sumScore = 0, sumCoef = 0;
-      if (totFr !== null) { sumScore += totFr * 2; sumCoef += 2; }
-      if (totMa !== null) { sumScore += totMa * 2; sumCoef += 2; }
-      if (totPc !== null) { sumScore += totPc * 1; sumCoef += 1; }
-      if (totAn !== null) { sumScore += totAn * 1; sumCoef += 1; }
-
-      if (sumCoef > 0) {
-        let moyOrient = sumScore / (sumCoef * 2);
-        let rounded = Math.round(moyOrient * 100) / 100;
-        document.getElementById('orient-score-val').innerText = rounded.toFixed(2) + " / 20";
-        if (rounded >= 10) {
-          document.getElementById('orient-appreciation-lbl').innerText = "🎉 Félicitations ! Moyenne suffisante pour être orienté(e) en 2nde.";
-          document.getElementById('orient-appreciation-lbl').style.color = "#10B981";
+      if (totalCoefs === 6) {
+        const moyOrientation = sumMoyennesPonderees / 6;
+        scoreVal.innerText = moyOrientation.toFixed(2) + " / 20";
+        if (moyOrientation >= 10) {
+          appLbl.innerText = "🎉 Félicitations ! Tu es éligible pour l'orientation en Seconde générale.";
+          appLbl.style.color = "#10B981";
         } else {
-          document.getElementById('orient-appreciation-lbl').innerText = "⚠️ Moyenne inférieure au seuil recommandé de 10/20 pour un lycée public.";
-          document.getElementById('orient-appreciation-lbl').style.color = "#EF4444";
+          appLbl.innerText = "⚠️ Moyenne inférieure au seuil de 10/20. Révise intensément !";
+          appLbl.style.color = "#EF4444";
         }
 
         if (currentUser) {
-          currentUser.moyenneOrientation = rounded;
-          currentUser.notesBEPC = { mcFr, bepcFr, mcMa, bepcMa, mcPc, bepcPc, mcAn, bepcAnEcrit, bepcAnOral };
+          currentUser.moyenneOrientation = moyOrientation;
+          currentUser.notesBEPC = {
+            mcFr, bepcFr, mcMa, bepcMa, mcPc, bepcPc, mcAn, bepcAnEcrit, bepcAnOral
+          };
           syncUserToFirebase(currentUser);
         }
       } else {
-        document.getElementById('orient-score-val').innerText = "-- / 20";
-        document.getElementById('orient-appreciation-lbl').innerText = "Veuillez renseigner vos moyennes et notes BEPC";
-        document.getElementById('orient-appreciation-lbl').style.color = "#A5B4FC";
+        scoreVal.innerText = "-- / 20";
+        appLbl.innerText = "Veuillez renseigner toutes les notes pour calculer la moyenne d'orientation.";
+        appLbl.style.color = "#A5B4FC";
       }
     }
 
-    function preparerPageOrientation() {
-      if (currentUser && currentUser.notesBEPC) {
-        const n = currentUser.notesBEPC;
-        if (n.mcFr !== undefined) document.getElementById('orient-mc-fr').value = n.mcFr;
-        if (n.bepcFr !== undefined) document.getElementById('bepc-note-fr').value = n.bepcFr;
-        if (n.mcMa !== undefined) document.getElementById('orient-mc-ma').value = n.mcMa;
-        if (n.bepcMa !== undefined) document.getElementById('bepc-note-ma').value = n.bepcMa;
-        if (n.mcPc !== undefined) document.getElementById('orient-mc-pc').value = n.mcPc;
-        if (n.bepcPc !== undefined) document.getElementById('bepc-note-pc').value = n.bepcPc;
-        if (n.mcAn !== undefined) document.getElementById('orient-mc-an').value = n.mcAn;
-        if (n.bepcAnEcrit !== undefined) document.getElementById('bepc-an-ecrit').value = n.bepcAnEcrit;
-        if (n.bepcAnOral !== undefined) document.getElementById('bepc-an-oral').value = n.bepcAnOral;
-      }
-      calculMoyenneOrientation();
-    }
+    // GESTION DU PANNEAU DE CONTRÔLE ADMINISTRATEUR ZTV
+    function loadAdminDashboardData() {
+      const elevesRef = ref(database, 'eleves');
+      onValue(elevesRef, (snapshot) => {
+        const data = snapshot.val();
+        registeredUsers = [];
+        let totalCalculs = 0;
 
-    function autoFillOrientationFromT3() {
-      const t3 = trimestresData[3] && trimestresData[3].subjects ? trimestresData[3].subjects : null;
-      if (!t3) {
-        alert("Aucune donnée disponible pour le 3e trimestre. Saisissez d'abord votre 3e trimestre !");
-        return;
-      }
-
-      if (t3["Français"] && t3["Français"].note !== null) document.getElementById('orient-mc-fr').value = t3["Français"].note;
-      if (t3["Mathématiques"] && t3["Mathématiques"].note !== null) document.getElementById('orient-mc-ma').value = t3["Mathématiques"].note;
-      if (t3["Physique - Chimie"] && t3["Physique - Chimie"].note !== null) document.getElementById('orient-mc-pc').value = t3["Physique - Chimie"].note;
-      if (t3["Anglais"] && t3["Anglais"].note !== null) document.getElementById('orient-mc-an').value = t3["Anglais"].note;
-
-      calculMoyenneOrientation();
-      showToast("Moyennes du T3 importées !");
-    }
-
-    function openObjectifModal() {
-      const valT1 = trimestresData[1] && trimestresData[1].moyenne !== null ? trimestresData[1].moyenne : null;
-      const valT2 = trimestresData[2] && trimestresData[2].moyenne !== null ? trimestresData[2].moyenne : null;
-      const valT3 = trimestresData[3] && trimestresData[3].moyenne !== null ? trimestresData[3].moyenne : null;
-
-      document.getElementById('modal-title-text').innerText = "🎯 Objectif Moyenne Annuelle";
-      
-      let bodyHtml = `
-        <div style="font-size:12px; color:var(--text-gray); margin-bottom:14px; line-height:1.4;">
-          Pour passer en classe supérieure, une moyenne annuelle minimale de <strong>10,00 / 20</strong> est généralement requise.
-        </div>
-      `;
-
-      if (valT1 !== null && valT2 !== null && valT3 === null) {
-        let requisT3 = (50 - (valT1 * 1 + valT2 * 2)) / 2;
-        let noteNec = Math.max(0, Math.round(requisT3 * 100) / 100);
-        bodyHtml += `
-          <div style="background:#111827; border:1px solid var(--orange-ztv); border-radius:12px; padding:14px; text-align:center;">
-            <div style="font-size:11px; color:#A5B4FC; font-weight:700;">MOYENNE NÉCESSAIRE AU 3E TRIMESTRE (Coef. 2)</div>
-            <div style="font-size:26px; font-weight:900; color:var(--orange-ztv); margin:6px 0;">${noteNec > 20 ? 'Impossible (>20)' : noteNec.toFixed(2) + ' /20'}</div>
-            <div style="font-size:10px; color:var(--text-gray);">Pour obtenir au moins 10.00/20 de moyenne annuelle</div>
-          </div>
-        `;
-      } else if (valT1 !== null && valT2 === null) {
-        let requisTotal = 50 - (valT1 * 1);
-        let moyT2T3 = Math.round((requisTotal / 4) * 100) / 100;
-        bodyHtml += `
-          <div style="background:#111827; border:1px solid var(--green-ztv); border-radius:12px; padding:14px; text-align:center;">
-            <div style="font-size:11px; color:#A5B4FC; font-weight:700;">MOYENNE CIBLE SUR LES T2 ET T3</div>
-            <div style="font-size:26px; font-weight:900; color:var(--green-ztv); margin:6px 0;">${moyT2T3.toFixed(2)} /20</div>
-            <div style="font-size:10px; color:var(--text-gray);">Moyenne à maintenir au 2e et 3e trimestre</div>
-          </div>
-        `;
-      } else {
-        bodyHtml += `
-          <div style="background:#111827; border:1px solid var(--border-light); border-radius:12px; padding:14px; text-align:center;">
-            <div style="font-size:11px; color:var(--text-gray);">Renseignez vos moyennes trimestrielles pour afficher les projections de fin d'année.</div>
-          </div>
-        `;
-      }
-
-      document.getElementById('modal-body-content').innerHTML = bodyHtml;
-      document.getElementById('modal-container').classList.add('active');
-    }
-
-    // GESTION ADMINISTRATEUR ZTV MOYENNE
-    async function actionAdminLogin() {
-      const user = document.getElementById('admin-user-input').value.trim();
-      const pass = document.getElementById('admin-pass-input').value.trim();
-      const err = document.getElementById('admin-login-err');
-
-      err.style.display = 'none';
-
-      if (user === "Zakaria Niampa" && pass === "20102010") {
-        switchPage('view-admin-dashboard');
-        loadAdminStats();
-        showToast("Bienvenue Administrateur");
-      } else {
-        err.innerText = "Identifiants Administrateur incorrects.";
-        err.style.display = 'block';
-      }
-    }
-
-    function loadAdminStats() {
-      onValue(ref(database, 'eleves'), (snapshot) => {
-        if (snapshot.exists()) {
-          const data = snapshot.val();
-          registeredUsers = Object.values(data);
-
-          document.getElementById('stat-comptes').innerText = registeredUsers.length;
-          document.getElementById('stat-participants').innerText = registeredUsers.length;
-
-          let totalCalculs = 0;
-          registeredUsers.forEach(u => {
-            if (u.calculsEffectues) totalCalculs += u.calculsEffectues;
+        if (data) {
+          Object.keys(data).forEach(key => {
+            const user = data[key];
+            registeredUsers.push(user);
+            if (user.calculsEffectues) {
+              totalCalculs += user.calculsEffectues;
+            }
           });
-          document.getElementById('stat-calculs').innerText = totalCalculs;
-        } else {
-          document.getElementById('stat-comptes').innerText = "0";
-          document.getElementById('stat-calculs').innerText = "0";
-          document.getElementById('stat-participants').innerText = "0";
         }
+
+        if (document.getElementById('stat-comptes')) document.getElementById('stat-comptes').innerText = registeredUsers.length;
+        if (document.getElementById('stat-calculs')) document.getElementById('stat-calculs').innerText = totalCalculs;
+        if (document.getElementById('stat-participants')) document.getElementById('stat-participants').innerText = registeredUsers.length;
+
+        renderAdminView('comptes');
       });
     }
 
-    function renderAdminView(type) {
-      const container = document.getElementById('admin-content-area');
-      container.innerHTML = "";
+    function renderAdminView(viewType) {
+      const contentArea = document.getElementById('admin-content-area');
+      if (!contentArea) return;
 
-      if (registeredUsers.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:var(--text-gray); font-size:12px; padding:20px;">Aucune donnée enregistrée dans Firebase Realtime Database.</div>`;
-        return;
-      }
+      if (viewType === 'comptes' || viewType === 'participants') {
+        let html = `<h3 style="font-size:14px; font-weight:800; color:var(--orange-ztv); margin-bottom:12px;">👤 Liste des Élèves Inscrits (${registeredUsers.length})</h3>`;
+        if (registeredUsers.length === 0) {
+          html += `<p style="font-size:12px; color:var(--text-gray);">Aucun élève enregistré pour le moment.</p>`;
+        } else {
+          registeredUsers.forEach(u => {
+            html += `
+              <div class="admin-eleve-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:13px; color:#FFF;">${u.fullname || u.nom + ' ' + u.prenom}</strong>
+                  <span style="font-size:10px; background:rgba(255,140,0,0.2); color:var(--orange-ztv); padding:2px 8px; border-radius:10px; font-weight:800;">${u.classe || 'N/A'}</span>
+                </div>
+                <div style="font-size:11px; color:var(--text-gray); margin-top:6px;">
+                  📍 ${u.etablissement || 'N/A'} - ${u.ville || 'N/A'} (${u.pays || '🇨🇮'})<br>
+                  📱 WhatsApp: ${u.whatsapp || 'N/A'}<br>
+                  📅 Inscrit le: ${u.dateCreation || 'N/A'}
+                </div>
+              </div>
+            `;
+          });
+        }
+        contentArea.innerHTML = html;
+      } else if (viewType === 'calculs') {
+        let html = `<h3 style="font-size:14px; font-weight:800; color:var(--orange-ztv); margin-bottom:12px;">🧮 Activité des Calculs</h3>`;
+        registeredUsers.forEach(u => {
+          const t1 = u.trimestresData && u.trimestresData[1] && u.trimestresData[1].moyenne !== null ? u.trimestresData[1].moyenne.toFixed(2) : "--";
+          const t2 = u.trimestresData && u.trimestresData[2] && u.trimestresData[2].moyenne !== null ? u.trimestresData[2].moyenne.toFixed(2) : "--";
+          const t3 = u.trimestresData && u.trimestresData[3] && u.trimestresData[3].moyenne !== null ? u.trimestresData[3].moyenne.toFixed(2) : "--";
+          const orient = u.moyenneOrientation ? u.moyenneOrientation.toFixed(2) : "--";
 
-      registeredUsers.forEach(u => {
-        const card = document.createElement('div');
-        card.className = "admin-eleve-card";
-
-        if (type === 'comptes' || type === 'participants') {
-          card.innerHTML = `
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img src="${u.photo || 'https://i.postimg.cc/Z5t6ctQQ/file-000000008a6081f9a7552dfe57d5c70d.png'}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--orange-ztv);" />
-              <div>
-                <div style="font-size:13px; font-weight:800; color:#FFF;">${u.fullname || u.nom + ' ' + u.prenom}</div>
-                <div style="font-size:10px; color:var(--text-gray);">${u.classe || 'Classe non renseignée'} • ${u.etablissement || 'Établissement non renseigné'}</div>
-                <div style="font-size:9.5px; color:var(--green-ztv); margin-top:2px;">📍 ${u.ville || ''}, ${u.pays || "Côte d'Ivoire"} | 📞 ${u.whatsapp || '--'}</div>
+          html += `
+            <div class="admin-eleve-card">
+              <strong style="font-size:13px; color:#FFF;">${u.fullname} (${u.classe})</strong>
+              <div style="font-size:11px; color:var(--text-gray); margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <div>T1: <span style="color:#FFF; font-weight:800;">${t1} /20</span></div>
+                <div>T2: <span style="color:#FFF; font-weight:800;">${t2} /20</span></div>
+                <div>T3: <span style="color:#FFF; font-weight:800;">${t3} /20</span></div>
+                <div>Orient 3e: <span style="color:var(--orange-ztv); font-weight:800;">${orient} /20</span></div>
               </div>
             </div>
           `;
-        } else if (type === 'calculs') {
-          const t1M = u.trimestresData && u.trimestresData[1] && u.trimestresData[1].moyenne !== null ? u.trimestresData[1].moyenne.toFixed(2) : '--';
-          const t2M = u.trimestresData && u.trimestresData[2] && u.trimestresData[2].moyenne !== null ? u.trimestresData[2].moyenne.toFixed(2) : '--';
-          const t3M = u.trimestresData && u.trimestresData[3] && u.trimestresData[3].moyenne !== null ? u.trimestresData[3].moyenne.toFixed(2) : '--';
-          card.innerHTML = `
-            <div style="font-size:13px; font-weight:800; color:var(--orange-ztv);">${u.fullname}</div>
-            <div style="font-size:11px; color:#FFF; margin-top:4px;">📊 Moyennes : T1: <strong>${t1M}</strong> | T2: <strong>${t2M}</strong> | T3: <strong>${t3M}</strong></div>
-            <div style="font-size:10px; color:#A5B4FC; margin-top:2px;">🎯 Moy. Orientation : <strong>${u.moyenneOrientation ? u.moyenneOrientation.toFixed(2) : '--'}</strong></div>
-          `;
-        } else if (type === 'security') {
-          card.innerHTML = `
-            <div style="font-size:12px; font-weight:800; color:#FFF;">👤 UID: ${u.uid}</div>
-            <div style="font-size:11px; color:var(--text-gray); margin-top:2px;">Nom : ${u.fullname}</div>
-            <div style="font-size:10px; color:var(--orange-ztv); margin-top:2px;">Date Inscription : ${u.dateCreation || '--'}</div>
-          `;
-        }
-        container.appendChild(card);
-      });
+        });
+        contentArea.innerHTML = html;
+      } else if (viewType === 'security') {
+        contentArea.innerHTML = `
+          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:16px; text-align:center;">
+            <div style="font-size:24px; margin-bottom:8px;">🔐</div>
+            <h4 style="font-size:13px; font-weight:800; color:#FFF;">Base de données Firebase Synchronisée</h4>
+            <p style="font-size:11px; color:var(--text-gray); margin-top:4px;">Projet: ztv--moyenne-a940e<br>Sécurité de connexion par chiffrement Firebase Auth V12.</p>
+          </div>
+        `;
+      }
     }
 
-    // INITIALISATION DES ÉVÉNEMENTS DOM
+    // EVENT LISTENERS ET INITIALISATION DE L'APPLICATION
     document.addEventListener('DOMContentLoaded', () => {
 
-      // Navigation Auth Tabs
+      // TABS AUTH
       document.getElementById('tab-login-btn').addEventListener('click', () => switchAuthTab('login'));
       document.getElementById('tab-register-btn').addEventListener('click', () => switchAuthTab('register'));
 
-      // Inscription / Connexion Actions
-      document.getElementById('btn-register-action').addEventListener('click', actionRegister);
+      // ACTIONS AUTHENTIFICATION ÉLÈVES
       document.getElementById('btn-login-action').addEventListener('click', actionLogin);
+      document.getElementById('btn-register-action').addEventListener('click', actionRegister);
+      document.getElementById('btn-logout').addEventListener('click', actionLogout);
 
-      // Saisie Photo Galerie Inscription
+      // PREVIEW PHOTO GALERIE
       document.getElementById('reg-photo-file').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file) {
           const reader = new FileReader();
           reader.onload = (event) => {
+            const previewMsg = document.getElementById('photo-preview-msg');
+            previewMsg.innerText = "✓ Photo sélectionnée avec succès !";
             if (currentUser) currentUser.photo = event.target.result;
-            document.getElementById('photo-preview-msg').innerText = "✓ Photo sélectionnée";
           };
           reader.readAsDataURL(file);
         }
       });
 
-      // Boutons Trimestres Dashboard
+      document.getElementById('btn-change-photo-prof').addEventListener('click', () => {
+        const fileInput = document.getElementById('reg-photo-file');
+        fileInput.click();
+      });
+
+      // NAVIGATION CARTES TRIMESTRES
       document.getElementById('btn-trim-1').addEventListener('click', () => openTrimPage(1));
       document.getElementById('btn-trim-2').addEventListener('click', () => openTrimPage(2));
       document.getElementById('btn-trim-3').addEventListener('click', () => openTrimPage(3));
 
-      // Bouton "J'ai déjà ma moyenne"
-      document.getElementById('btn-direct-average').addEventListener('click', saisirMoyenneDirecte);
+      // SAISIE DIRECTE DE LA MOYENNE DU TRIMESTRE
+      document.getElementById('btn-direct-average').addEventListener('click', promptDirectAverage);
 
-      // Boutons Navigation Dashboard
-      document.getElementById('btn-nav-profile').addEventListener('click', () => { updateProfileDisplay(); switchPage('view-profile'); });
-      document.getElementById('btn-nav-certif').addEventListener('click', () => switchPage('view-certif'));
-      document.getElementById('btn-open-orientation').addEventListener('click', () => switchPage('view-orientation'));
-      document.getElementById('btn-open-objectif').addEventListener('click', openObjectifModal);
+      // BOUTON ENREGISTRER TRIMESTRE
+      document.getElementById('btn-save-trim').addEventListener('click', saveCurrentTrimestre);
 
-      // Boutons Retours au Dashboard
+      // ECOUTEURS RECALCUL LIVE BULLETIN
+      document.getElementById('bulletin').addEventListener('input', recalculerBulletinLive);
+
+      // NAVIGATION BOUTONS DU DASHBOARD
       document.querySelectorAll('.btn-back-dash').forEach(btn => {
         btn.addEventListener('click', () => switchPage('view-dashboard'));
       });
 
-      // Actions Bulletin
-      document.getElementById('btn-save-trim').addEventListener('click', enregistrerBulletin);
-      document.querySelectorAll('#bulletin input').forEach(inp => {
-        inp.addEventListener('input', calculerBulletin);
-      });
+      document.getElementById('btn-nav-profile').addEventListener('click', () => switchPage('view-profile'));
+      document.getElementById('btn-nav-certif').addEventListener('click', () => switchPage('view-certif'));
 
-      // Page Orientation Actions
+      document.getElementById('btn-open-orientation').addEventListener('click', () => switchPage('view-orientation'));
+      document.getElementById('btn-auto-fill-orientation').addEventListener('click', preparerPageOrientation);
+
       document.querySelectorAll('.inp-bepc').forEach(inp => {
-        inp.addEventListener('input', calculMoyenneOrientation);
+        inp.addEventListener('input', calculerMoyenneOrientation);
       });
-      document.getElementById('btn-auto-fill-orientation').addEventListener('click', autoFillOrientationFromT3);
 
-      // Modales Close Actions
+      // MODALE OBJECTIF CLASSE SUPÉRIEURE
+      document.getElementById('btn-open-objectif').addEventListener('click', () => {
+        const modalContainer = document.getElementById('modal-container');
+        document.getElementById('modal-title-text').innerText = "🎯 Objectif Passage";
+        document.getElementById('modal-body-content').innerHTML = `
+          <div style="font-size:12px; color:#E2E8F0; line-height:1.5;">
+            Pour valider ton année et passer en classe supérieure, tu dois obtenir une <strong>Moyenne Annuelle générale d'au moins 10.00 / 20</strong>.<br><br>
+            📌 <strong>Coefficients appliqués :</strong><br>
+            - 1er Trimestre : Coefficient 1<br>
+            - 2e Trimestre : Coefficient 2<br>
+            - 3e Trimestre : Coefficient 2
+          </div>
+        `;
+        modalContainer.classList.add('active');
+      });
+
       document.getElementById('btn-close-modal').addEventListener('click', () => {
         document.getElementById('modal-container').classList.remove('active');
       });
-      document.getElementById('btn-open-creator').addEventListener('click', () => {
-        document.getElementById('modal-creator').classList.add('active');
+
+      // MODALE CRÉATEUR NIAMPA ZAKARIA
+      document.querySelectorAll('.btn-creator-top').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('modal-creator').classList.add('active');
+        });
       });
       document.getElementById('btn-close-modal-creator').addEventListener('click', () => {
         document.getElementById('modal-creator').classList.remove('active');
       });
 
-      // Admin Login & Navigation Actions
-      document.getElementById('btn-admin-login').addEventListener('click', actionAdminLogin);
-      document.getElementById('btn-admin-logout').addEventListener('click', () => switchPage('view-admin-login'));
-      document.getElementById('btn-logout').addEventListener('click', actionLogout);
+      // ESPACE ACCÈS ADMINISTRATEUR
+      document.getElementById('btn-admin-login').addEventListener('click', () => {
+        const userInp = document.getElementById('admin-user-input').value.trim();
+        const passInp = document.getElementById('admin-pass-input').value.trim();
+        const errBox = document.getElementById('admin-login-err');
 
+        if (userInp === "ZTV" && passInp === "ZTV2026") {
+          errBox.style.display = 'none';
+          switchPage('view-admin-dashboard');
+          loadAdminDashboardData();
+          showToast("Bienvenue Administrateur 👑");
+        } else {
+          errBox.style.display = 'block';
+        }
+      });
+
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        switchPage('view-admin-login');
+      });
+
+      // NAVIGATION ONGLETS DANS DASHBOARD ADMIN
       document.getElementById('btn-admin-view-comptes').addEventListener('click', () => renderAdminView('comptes'));
       document.getElementById('btn-admin-view-calculs').addEventListener('click', () => renderAdminView('calculs'));
       document.getElementById('btn-admin-view-participants').addEventListener('click', () => renderAdminView('participants'));
       document.getElementById('btn-admin-view-security').addEventListener('click', () => renderAdminView('security'));
 
       document.getElementById('btn-open-eleve-link').addEventListener('click', () => {
-        switchPage('view-auth');
-        showToast("Vue élève ouverte");
+        navigator.clipboard.writeText(window.location.href);
+        showToast("Lien copié dans le presse-papier !");
       });
 
-      // Ecouteur d'état d'authentification Firebase
+      // ÉCOUTEUR AUTHENTIFICATION PERMANENTE FIREBASE
       onAuthStateChanged(auth, async (user) => {
         if (user) {
-          try {
-            const snapshot = await get(ref(database, 'eleves/' + user.uid));
-            if (snapshot.exists()) {
-              currentUser = snapshot.val();
-              currentUser.uid = user.uid;
-              trimestresData = currentUser.trimestresData || trimestresData;
-              updateProfileDisplay();
-              updateAppPhotos();
-              checkClasse3emeUI();
-              switchPage('view-dashboard');
-              actualiserMoyennesGlobales();
-            }
-          } catch (e) {
-            console.error("Erreur de récupération profil au chargement:", e);
+          const snapshot = await get(ref(database, 'eleves/' + user.uid));
+          if (snapshot.exists()) {
+            currentUser = snapshot.val();
+            currentUser.uid = user.uid;
+            trimestresData = currentUser.trimestresData || trimestresData;
+            updateProfileDisplay();
+            updateAppPhotos();
+            checkClasse3emeUI();
+            switchPage('view-dashboard');
+            actualiserMoyennesGlobales();
           }
+        } else {
+          switchPage('view-auth');
         }
       });
 
